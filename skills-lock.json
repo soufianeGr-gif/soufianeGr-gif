@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "youtube-script-writer": {
+      "source": "mohitagw15856/pm-claude-skills",
+      "commit": "7d0cc59d27e21f342d83f6748114243e3be4d9fc",
+      "sourceType": "github",
+      "skillPath": "skills/youtube-script-writer/SKILL.md",
+      "computedHash": "ee9bb953ea616e338316b0b70512f8a0913852c60cd3fe492662afbcc5864c65"
+    }
+  }
+}
