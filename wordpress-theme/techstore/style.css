@@ -3,7 +3,7 @@ Theme Name: Tech Store
 Theme URI: https://example.com/
 Author: Tech Store
 Description: Thème WooCommerce pour boutique informatique (laptops, PC gamer, composants, accessoires). Menu et catégories générés depuis WooCommerce, slider, offre du jour, filtres, favoris, commande via WhatsApp, paiement à la livraison.
-Version: 1.0.0
+Version: 1.1.1
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -54,11 +54,11 @@ svg.art{width:100%;height:auto;display:block}
 .logo-mark .ico{width:22px;height:22px}
 .logo.light{color:#fff}
 .logo-img img{max-height:56px;width:auto}
-.search{flex:1;display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft);max-width:640px}
-.search:focus-within{border-color:var(--blue)}
-.search select{border:0;background:transparent;padding:0 12px;font-weight:500;font-size:14px;color:var(--ink2);border-right:1px solid var(--line);outline:none;max-width:180px}
-.search input[type=search]{flex:1;border:0;background:transparent;padding:13px 14px;font-size:16px;outline:none}
-.search button{border:0;background:var(--blue);color:#fff;width:54px;display:grid;place-items:center}
+.ts-search{flex:1;display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft);max-width:640px}
+.ts-search:focus-within{border-color:var(--blue)}
+.ts-search select{border:0;background:transparent;padding:0 12px;font-weight:500;font-size:14px;color:var(--ink2);border-right:1px solid var(--line);outline:none;max-width:180px}
+.ts-search input[type=search]{flex:1;border:0;background:transparent;padding:13px 14px;font-size:16px;outline:none}
+.ts-search button{border:0;background:var(--blue);color:#fff;width:54px;display:grid;place-items:center}
 .h-actions{display:flex;gap:4px;margin-left:auto}
 .icon-btn{position:relative;border:0;background:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center}
 .icon-btn:hover{background:var(--soft)}
@@ -380,7 +380,7 @@ svg.art{width:100%;height:auto;display:block}
 }
 @media(max-width:860px){
 	.header-in{flex-wrap:wrap;padding-top:12px;padding-bottom:12px;gap:12px}
-	.search{order:3;flex-basis:100%;max-width:none}
+	.ts-search{order:3;flex-basis:100%;max-width:none}
 	.burger{display:grid}
 	.admin-bar .header{top:0}
 	.nav{display:none}
@@ -404,7 +404,7 @@ svg.art{width:100%;height:auto;display:block}
 @media(max-width:600px){
 	.brand-logos{grid-template-columns:repeat(2,minmax(0,1fr))}
 	.brand-logos a{height:70px}
-	.search select{display:none}
+	.ts-search select{display:none}
 	.topbar .tb-right{display:none}
 	.header-in{gap:8px}
 	.logo{font-size:20px;gap:8px}

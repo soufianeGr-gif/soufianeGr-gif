@@ -308,3 +308,27 @@ add_filter( 'woocommerce_default_address_fields', function ( $fields ) {
 	}
 	return $fields;
 } );
+
+/**
+ * Boutique, catégories, marques et recherche : produits en stock d'abord,
+ * puis ceux en rupture (le tri choisi par le client s'applique dans chaque groupe).
+ */
+function techstore_stock_first_flag( $q ) {
+	$q->set( 'ts_stock_first', 1 );
+}
+add_action( 'woocommerce_product_query', 'techstore_stock_first_flag' );
+
+/**
+ * Ajoute l'ordre « en stock d'abord » à la requête SQL.
+ */
+function techstore_stock_first_clauses( $clauses, $query ) {
+	global $wpdb;
+	if ( is_admin() || ! $query->get( 'ts_stock_first' ) ) {
+		return $clauses;
+	}
+	$clauses['join']   .= " LEFT JOIN {$wpdb->wc_product_meta_lookup} ts_stock ON {$wpdb->posts}.ID = ts_stock.product_id ";
+	$order              = "CASE WHEN ts_stock.stock_status = 'outofstock' THEN 1 ELSE 0 END ASC";
+	$clauses['orderby'] = $clauses['orderby'] ? $order . ', ' . $clauses['orderby'] : $order;
+	return $clauses;
+}
+add_filter( 'posts_clauses', 'techstore_stock_first_clauses', 20, 2 );

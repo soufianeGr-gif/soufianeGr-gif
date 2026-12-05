@@ -35,7 +35,7 @@ $has_wc = class_exists( 'WooCommerce' );
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="logo" rel="home"><span class="logo-mark"><?php echo techstore_icon( 'laptop' ); // phpcs:ignore ?></span><?php echo esc_html( get_bloginfo( 'name' ) ); ?></a>
 		<?php endif; ?>
 
-		<form class="search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+		<form class="ts-search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 			<?php if ( $has_wc ) : ?>
 				<?php
 				$cats = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => 0, 'hide_empty' => true ) );

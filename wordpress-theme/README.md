@@ -62,6 +62,7 @@ Le bouton « Commander via WhatsApp » apparaît en plus sur :
 - **Favoris (♡)** : enregistrés dans le navigateur du client, page « Favoris » créée automatiquement.
 - **Header** : compteur du panier mis à jour sans recharger la page.
 - **Prix** : la devise MAD s'affiche « DH ».
+- **Ordre des produits** : boutique, catégories, marques et recherche affichent les produits en stock d'abord, ceux en rupture à la fin.
 - **Responsive** : téléphone, tablette, ordinateur.
 
 ## Fichiers

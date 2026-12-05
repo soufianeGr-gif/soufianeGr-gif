@@ -55,6 +55,8 @@ function techstore_fr_strings() {
 			'Showing the single result'         => '1 produit',
 			'No products were found matching your selection.' => 'Aucun produit ne correspond à votre sélection.',
 			'Search results: &ldquo;%s&rdquo;'  => 'Résultats pour « %s »',
+			'Search results for &ldquo;%s&rdquo;' => 'Recherche « %s »',
+			'Relevance'                         => 'Pertinence',
 			'Page %s'                           => 'Page %s',
 			'Quantity'                          => 'Quantité',
 			'Product quantity'                  => 'Quantité',
@@ -138,6 +140,7 @@ add_filter( 'gettext_woocommerce', 'techstore_fr_gettext', 10, 2 );
 function techstore_fr_ngettext( $translation, $single, $plural, $number ) {
 	$map = array(
 		'Showing all %d result'           => array( '%d produit', '%d produits' ),
+		'Showing all %1$d result'         => array( '%1$d produit', '%1$d produits' ),
 		'Showing %1$d&ndash;%2$d of %3$d result' => array( '%1$d–%2$d sur %3$d produit', '%1$d–%2$d sur %3$d produits' ),
 		'Category:'                       => array( 'Catégorie :', 'Catégories :' ),
 		'Tag:'                            => array( 'Étiquette :', 'Étiquettes :' ),
