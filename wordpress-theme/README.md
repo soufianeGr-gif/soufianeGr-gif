@@ -17,8 +17,9 @@ Les produits, catégories et marques s'ajoutent depuis WordPress → **Produits*
 | Section | Quoi régler |
 |---|---|
 | Contact & WhatsApp | Numéro WhatsApp (ex : `212612345678`), téléphone, email, adresse, texte de la barre du haut |
-| Slider de l'accueil | 3 diapositives : étiquette, titre, texte, prix « à partir de », bouton, lien, image |
-| Accueil | Produit de « l'offre du jour » (ID), liste des marques, bloc « Nos services » |
+| Contact & WhatsApp | + case « Bouton Commander via WhatsApp » (décochez si vous avez déjà un autre bouton WhatsApp) |
+| Slider de l'accueil | 3 diapositives : étiquette, titre, texte, bouton, lien, **image de fond** (texte blanc par-dessus) |
+| Accueil | Offre du jour (ID), **logos des marques** (une ligne `Nom|URL du logo`), bloc « Nos services », case « Afficher aussi le contenu de la page d'accueil (Elementor) » — désactivée par défaut |
 
 Le logo se met dans **Apparence → Personnaliser → Identité du site**.
 
@@ -42,6 +43,12 @@ WooCommerce → Réglages → **Paiements** → activer **« Paiement à la livr
 Le bouton « Commander via WhatsApp » apparaît en plus sur :
 - la page produit ;
 - le panier.
+
+## Conseils pour sltechspace.ma
+
+- **Langue** : Réglages → Général → Langue du site → **Français**. (Si le site reste en anglais, le thème traduit déjà les textes WooCommerce principaux.)
+- **Ancien bouton « DEMANDER SUR WHATSAPP »** (snippet) : désactivez-le dans Snippets, sinon il y a deux boutons WhatsApp sur la page produit.
+- **Léger** : une seule police (titres), pas de scripts emoji, pas de CSS de blocs sur l'accueil, première image du slider chargée en priorité. Gardez un plugin de cache (LiteSpeed Cache…) et désactivez Elementor si plus aucune page ne l'utilise.
 
 ## Ce que contient le thème
 

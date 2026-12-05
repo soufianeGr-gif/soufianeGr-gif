@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TECHSTORE_VERSION', '1.0.0' );
+define( 'TECHSTORE_VERSION', '1.1.0' );
 define( 'TECHSTORE_DIR', get_template_directory() );
 define( 'TECHSTORE_URI', get_template_directory_uri() );
 
@@ -16,6 +16,7 @@ require TECHSTORE_DIR . '/inc/customizer.php';
 require TECHSTORE_DIR . '/inc/nav.php';
 if ( class_exists( 'WooCommerce' ) ) {
 	require TECHSTORE_DIR . '/inc/woocommerce.php';
+	require TECHSTORE_DIR . '/inc/i18n-fr.php';
 }
 
 /**
@@ -64,7 +65,8 @@ add_action( 'widgets_init', 'techstore_widgets' );
  * CSS et JS.
  */
 function techstore_assets() {
-	wp_enqueue_style( 'techstore-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap', array(), null );
+	// Une seule police (titres) ; le texte utilise la police du système : plus rapide.
+	wp_enqueue_style( 'techstore-fonts', 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap', array(), null );
 	wp_enqueue_style( 'techstore', get_stylesheet_uri(), array(), TECHSTORE_VERSION );
 	wp_enqueue_script( 'techstore', TECHSTORE_URI . '/assets/js/theme.js', array(), TECHSTORE_VERSION, true );
 	wp_localize_script( 'techstore', 'TechStore', array(
@@ -79,12 +81,38 @@ function techstore_assets() {
 			'sec'        => __( 'Sec', 'techstore' ),
 		),
 	) );
-	if ( class_exists( 'WooCommerce' ) ) {
-		// Met à jour le compteur du panier dans le header après un ajout AJAX.
-		wp_enqueue_script( 'wc-cart-fragments' );
+	// Accueil : le contenu de la page (blocs) n'est pas affiché, ses CSS ne servent à rien.
+	if ( is_front_page() && ! techstore_opt( 'ts_page_content' ) ) {
+		foreach ( array( 'wp-block-library', 'wp-block-library-theme', 'global-styles', 'classic-theme-styles', 'wc-blocks-style' ) as $h ) {
+			wp_dequeue_style( $h );
+		}
 	}
 }
-add_action( 'wp_enqueue_scripts', 'techstore_assets' );
+add_action( 'wp_enqueue_scripts', 'techstore_assets', 20 );
+
+/**
+ * Préconnexion aux polices Google.
+ */
+function techstore_resource_hints( $urls, $type ) {
+	if ( 'preconnect' === $type ) {
+		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' );
+	}
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'techstore_resource_hints', 10, 2 );
+
+// Allègement : pas de scripts emoji ni de liens inutiles dans <head>.
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
+remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+remove_action( 'admin_print_styles', 'print_emoji_styles' );
+remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
+remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
+remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
+remove_action( 'wp_head', 'wp_generator' );
+remove_action( 'wp_head', 'wlwmanifest_link' );
+remove_action( 'wp_head', 'rsd_link' );
+remove_action( 'wp_head', 'wp_shortlink_wp_head' );
 
 /**
  * Crée la page « Favoris » à l'activation du thème.

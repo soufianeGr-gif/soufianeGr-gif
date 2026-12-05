@@ -45,7 +45,7 @@ if ( is_search() ) {
 
 <?php
 $brands = array_filter( techstore_brands(), function ( $b ) {
-	return '' !== $b[1];
+	return $b[2] > 0;
 } );
 if ( $brands ) :
 	$cur = is_tax( 'product_brand' ) ? get_queried_object()->slug : '';

@@ -171,18 +171,30 @@ function techstore_deal_product() {
  * @return array Liste de array( name, url ).
  */
 function techstore_brands() {
-	$out = array();
+	$out   = array();
+	$logos = techstore_logo_map();
 	if ( taxonomy_exists( 'product_brand' ) ) {
 		$terms = get_terms( array( 'taxonomy' => 'product_brand', 'hide_empty' => true, 'number' => 20 ) );
 		if ( $terms && ! is_wp_error( $terms ) ) {
 			foreach ( $terms as $t ) {
-				$out[] = array( $t->name, get_term_link( $t ), $t->count, $t->slug );
+				$thumb = (int) get_term_meta( $t->term_id, 'thumbnail_id', true );
+				$logo  = $thumb ? wp_get_attachment_image_url( $thumb, 'medium' ) : ( isset( $logos[ strtolower( $t->name ) ] ) ? $logos[ strtolower( $t->name ) ][1] : '' );
+				$out[] = array( $t->name, get_term_link( $t ), $t->count, $t->slug, $logo );
 			}
 			return $out;
 		}
 	}
+	$search = function ( $name ) {
+		return add_query_arg( array( 's' => $name, 'post_type' => 'product' ), home_url( '/' ) );
+	};
+	if ( $logos ) {
+		foreach ( $logos as $l ) {
+			$out[] = array( $l[0], $search( $l[0] ), 0, '', $l[1] );
+		}
+		return $out;
+	}
 	foreach ( array_filter( array_map( 'trim', explode( ',', (string) techstore_opt( 'ts_brands' ) ) ) ) as $b ) {
-		$out[] = array( $b, '', 0, '' );
+		$out[] = array( $b, $search( $b ), 0, '', '' );
 	}
 	return $out;
 }
@@ -205,7 +217,12 @@ add_filter( 'woocommerce_add_to_cart_fragments', function ( $f ) {
 add_action( 'woocommerce_single_product_summary', 'techstore_single_extras', 35 );
 function techstore_single_extras() {
 	global $product;
-	if ( ! $product || ! techstore_whatsapp_number() ) {
+	if ( ! $product ) {
+		return;
+	}
+	if ( ! techstore_whatsapp_number() || ! techstore_opt( 'ts_show_wa_btn' ) ) {
+		echo '<button type="button" class="btn ghost ts-wish-btn" data-wish="' . (int) $product->get_id() . '">' . techstore_icon( 'heart' ) . '<span>' . esc_html__( 'Ajouter aux favoris', 'techstore' ) . '</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		techstore_perks();
 		return;
 	}
 	/* translators: 1: product name, 2: price, 3: URL */

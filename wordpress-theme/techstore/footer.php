@@ -17,18 +17,24 @@ defined( 'ABSPATH' ) || exit;
 			?>
 			<div class="foot-brands">
 				<?php foreach ( $brands as $b ) : ?>
-					<?php if ( $b[1] ) : ?>
-						<a href="<?php echo esc_url( $b[1] ); ?>"><?php echo esc_html( $b[0] ); ?></a>
-					<?php else : ?>
-						<span><?php echo esc_html( $b[0] ); ?></span>
-					<?php endif; ?>
+					<a href="<?php echo esc_url( $b[1] ); ?>" title="<?php echo esc_attr( $b[0] ); ?>">
+						<?php if ( $b[4] ) : ?>
+							<img src="<?php echo esc_url( $b[4] ); ?>" alt="<?php echo esc_attr( $b[0] ); ?>" loading="lazy" decoding="async" width="110" height="34">
+						<?php else : ?>
+							<?php echo esc_html( $b[0] ); ?>
+						<?php endif; ?>
+					</a>
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
 
 		<div class="foot-grid">
 			<div>
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="logo light"><span class="logo-mark"><?php echo techstore_icon( 'laptop' ); // phpcs:ignore ?></span><?php echo esc_html( get_bloginfo( 'name' ) ); ?></a>
+				<?php if ( has_custom_logo() ) : ?>
+					<div class="logo-img foot-logo"><?php the_custom_logo(); ?></div>
+				<?php else : ?>
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="logo light"><span class="logo-mark"><?php echo techstore_icon( 'laptop' ); // phpcs:ignore ?></span><?php echo esc_html( get_bloginfo( 'name' ) ); ?></a>
+				<?php endif; ?>
 				<p><?php echo esc_html( techstore_opt( 'ts_footer_about' ) ); ?></p>
 			</div>
 			<?php if ( taxonomy_exists( 'product_cat' ) ) : ?>

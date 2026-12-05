@@ -42,7 +42,9 @@ for ( $n = 1; $n <= 3; $n++ ) {
 	<section class="hero" aria-label="<?php esc_attr_e( 'Offres', 'techstore' ); ?>" data-hero>
 		<div class="slides" tabindex="0">
 			<?php foreach ( $slides as $i => $s ) : $n = $s['n']; ?>
-				<div class="slide s<?php echo (int) $n; ?>">
+				<?php $bg = techstore_slide_image( $n, 0 === $i ); ?>
+				<div class="slide s<?php echo (int) $n; ?><?php echo $bg ? ' has-img' : ''; ?>">
+					<?php echo $bg; // phpcs:ignore ?>
 					<div class="slide-txt">
 						<?php if ( techstore_opt( "ts_slide{$n}_tag" ) ) : ?><span class="tag"><?php echo esc_html( techstore_opt( "ts_slide{$n}_tag" ) ); ?></span><?php endif; ?>
 						<?php echo 0 === $i ? '<h1>' : '<h2>'; ?><?php echo esc_html( techstore_opt( "ts_slide{$n}_title" ) ); ?><?php echo 0 === $i ? '</h1>' : '</h2>'; ?>
@@ -50,12 +52,9 @@ for ( $n = 1; $n <= 3; $n++ ) {
 						<?php if ( techstore_opt( "ts_slide{$n}_from" ) ) : ?><div class="from"><?php esc_html_e( 'À partir de', 'techstore' ); ?> <b><?php echo esc_html( techstore_opt( "ts_slide{$n}_from" ) ); ?></b></div><?php endif; ?>
 						<?php if ( techstore_opt( "ts_slide{$n}_btn" ) ) : ?><a class="btn <?php echo 3 === $n ? 'dark' : ''; ?>" href="<?php echo esc_url( $s['link'] ); ?>"><?php echo esc_html( techstore_opt( "ts_slide{$n}_btn" ) ); ?></a><?php endif; ?>
 					</div>
-					<div class="slide-art">
-						<?php
-						$img = (int) techstore_opt( "ts_slide{$n}_image" );
-						echo $img ? wp_get_attachment_image( $img, 'large', false, array( 'loading' => 0 === $i ? 'eager' : 'lazy' ) ) : techstore_art( $arts[ $n ][0], $arts[ $n ][1] ); // phpcs:ignore
-						?>
-					</div>
+					<?php if ( ! $bg ) : ?>
+						<div class="slide-art"><?php echo techstore_art( $arts[ $n ][0], $arts[ $n ][1] ); // phpcs:ignore ?></div>
+					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
 		</div>
@@ -167,6 +166,20 @@ for ( $n = 1; $n <= 3; $n++ ) {
 				</section>
 			<?php endif; ?>
 
+			<?php
+			$logos = array_filter( techstore_brands(), function ( $b ) {
+				return '' !== $b[4];
+			} );
+			if ( $logos ) :
+				?>
+				<h3 class="sec-h"><?php esc_html_e( 'Nos marques', 'techstore' ); ?></h3>
+				<div class="brand-logos">
+					<?php foreach ( $logos as $b ) : ?>
+						<a href="<?php echo esc_url( $b[1] ); ?>" title="<?php echo esc_attr( $b[0] ); ?>"><img src="<?php echo esc_url( $b[4] ); ?>" alt="<?php echo esc_attr( $b[0] ); ?>" loading="lazy" decoding="async" width="160" height="60"></a>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+
 			<?php if ( count( $top_cats ) >= 2 ) : ?>
 				<div class="strip">
 					<?php foreach ( array( array( 2, 'p1', 'gpu', '#7c9bff' ), array( 3, 'p2', 'monitor', '#9fb4ff' ) ) as $b ) : ?>
@@ -182,8 +195,8 @@ for ( $n = 1; $n <= 3; $n++ ) {
 	</div>
 
 	<?php
-	// Contenu de la page d'accueil (si une page statique est choisie et contient du texte).
-	if ( 'page' === get_option( 'show_on_front' ) ) {
+	// Contenu de l'ancienne page d'accueil (Elementor…) : seulement si activé dans le Customizer.
+	if ( 'page' === get_option( 'show_on_front' ) && techstore_opt( 'ts_page_content' ) ) {
 		while ( have_posts() ) {
 			the_post();
 			if ( trim( get_the_content() ) ) {

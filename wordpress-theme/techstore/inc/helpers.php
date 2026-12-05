@@ -123,3 +123,47 @@ function techstore_art( $kind, $c = '#3f6bff' ) {
 	}
 	return '<svg class="art" viewBox="0 0 200 160" aria-hidden="true">' . $in . '</svg>';
 }
+
+/**
+ * Image d'une diapositive (ID de pièce jointe ou URL).
+ *
+ * @param int  $n     Numéro de la diapositive.
+ * @param bool $first Première diapositive (chargée en priorité).
+ */
+function techstore_slide_image( $n, $first ) {
+	$v     = techstore_opt( "ts_slide{$n}_image" );
+	$attrs = $first ? array( 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async' ) : array( 'loading' => 'lazy', 'decoding' => 'async' );
+	if ( is_numeric( $v ) && (int) $v ) {
+		$attrs['class'] = 'slide-bg';
+		$attrs['alt']   = '';
+		return wp_get_attachment_image( (int) $v, 'full', false, $attrs );
+	}
+	if ( ! $v ) {
+		return '';
+	}
+	$id = attachment_url_to_postid( $v );
+	if ( $id ) {
+		$attrs['class'] = 'slide-bg';
+		$attrs['alt']   = '';
+		return wp_get_attachment_image( $id, 'full', false, $attrs );
+	}
+	$html = '<img class="slide-bg" src="' . esc_url( $v ) . '" alt=""';
+	foreach ( $attrs as $k => $a ) {
+		$html .= ' ' . $k . '="' . esc_attr( $a ) . '"';
+	}
+	return $html . '>';
+}
+
+/**
+ * Logos des marques depuis le Customizer : nom en minuscules => URL du logo.
+ */
+function techstore_logo_map() {
+	$map = array();
+	foreach ( preg_split( '/\r?\n/', (string) techstore_opt( 'ts_brand_logos' ) ) as $line ) {
+		$parts = array_map( 'trim', explode( '|', $line ) );
+		if ( count( $parts ) >= 2 && $parts[0] && $parts[1] ) {
+			$map[ strtolower( $parts[0] ) ] = array( $parts[0], $parts[1] );
+		}
+	}
+	return $map;
+}
