@@ -4,123 +4,55 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tech Store — Laptops, PC Gamer & Accessoires</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="site-header">
-  <div class="container nav-wrap">
-    <a href="#" class="logo" data-cat="all"><span class="logo-mark">TS</span><span>TECH STORE</span></a>
-    <button class="burger" aria-label="Menu" id="burger">☰</button>
-    <nav class="main-nav" id="mainNav">
-      <a href="#" class="active" data-cat="all">Home</a>
-      <div class="dd"><a href="#" data-cat="Laptops">Laptops ▾</a>
-        <div class="dd-menu"><a href="#" data-sub="Laptop Gaming">Laptop Gaming</a><a href="#" data-sub="Laptop Pro">Laptop Pro</a></div></div>
-      <div class="dd"><a href="#" data-cat="Desktops">Desktops ▾</a>
-        <div class="dd-menu"><a href="#" data-sub="Desktop Gaming">Desktop Gaming</a><a href="#" data-sub="Desktop Pro">Desktop Pro</a></div></div>
-      <div class="dd"><a href="#" data-cat="Composants">Composants ▾</a>
-        <div class="dd-menu"><a href="#" data-sub="Processeurs">Processeurs</a><a href="#" data-sub="Cartes mères">Cartes mères</a><a href="#" data-sub="Cartes graphiques">Cartes graphiques</a><a href="#" data-sub="SSD">SSD</a><a href="#" data-sub="RAM">RAM</a></div></div>
-      <div class="dd"><a href="#" data-cat="Accessoires">Accessoires ▾</a>
-        <div class="dd-menu"><a href="#" data-sub="Claviers">Claviers</a><a href="#" data-sub="Souris">Souris</a><a href="#" data-sub="Casques">Casques</a><a href="#" data-sub="Sacs">Sacs</a></div></div>
-      <a href="#" data-cat="Ecran">Ecran</a>
-      <a href="#" id="cartLink">Cart <span class="badge" id="cartCount">0</span></a>
-    </nav>
+
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <span>🚚 Livraison partout au Maroc · Paiement à la livraison</span>
+    <span class="tb-right">WhatsApp : <b id="tbPhone">+212 600 000 000</b></span>
   </div>
+</div>
+
+<header class="header">
+  <div class="wrap header-in">
+    <a href="#" class="logo" data-go="home"><span class="logo-mark"><svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="16" rx="3"/><path d="M1 26h30"/></svg></span>Tech<b>Store</b></a>
+    <form class="search" id="searchForm" role="search">
+      <select id="searchCat" aria-label="Catégorie"><option value="">Toutes catégories</option></select>
+      <input type="search" id="searchInput" placeholder="Rechercher un laptop, une carte graphique…" aria-label="Rechercher">
+      <button type="submit" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+    </form>
+    <div class="h-actions">
+      <button class="icon-btn" data-go="wish" aria-label="Favoris"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9-8.6C1.6 8.3 3.4 5 6.6 5c2 0 3.4 1.1 5.4 3 2-1.9 3.4-3 5.4-3 3.2 0 5 3.3 3.6 6.4C19 15.6 12 20 12 20z"/></svg><span class="count" id="wishCount">0</span></button>
+      <button class="icon-btn" data-go="cart" aria-label="Panier"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11l2-8H6.3"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg><span class="count" id="cartCount">0</span></button>
+      <button class="icon-btn burger" id="burger" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <nav class="nav" id="nav"><div class="wrap nav-in" id="navIn"></div></nav>
 </header>
 
-<main class="container">
-  <form class="search" id="searchForm">
-    <input type="search" id="searchInput" placeholder="Rechercher un produit...">
-    <button type="submit">RECHERCHER</button>
-  </form>
+<main id="app"></main>
 
-  <!-- Accueil -->
-  <section id="home">
-    <div class="slider" id="slider">
-      <div class="slide active s1">
-        <div class="slide-txt"><span class="kicker">LAPTOPS</span>
-          <h1>PC PORTABLES POUR TRAVAIL<br>& PERFORMANCE</h1>
-          <p>Laptops sélectionnés pour études, business et usage professionnel.</p>
-          <a href="#" class="btn-gold" data-cat="Laptops">VOIR LES LAPTOPS</a></div>
-        <div class="slide-art">💻</div>
-      </div>
-      <div class="slide s2">
-        <div class="slide-txt"><span class="kicker">GAMING SETUPS</span>
-          <h1>PC GAMER & DESKTOPS<br>HAUTE PERFORMANCE</h1>
-          <p>Des configurations puissantes pour gaming, streaming et performance.</p>
-          <a href="#" class="btn-gold" data-cat="Desktops">VOIR LES DESKTOPS</a></div>
-        <div class="slide-art">🖥️</div>
-      </div>
-      <button class="arrow prev" id="prev" aria-label="Précédent">‹</button>
-      <button class="arrow next" id="next" aria-label="Suivant">›</button>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-brands" id="footBrands"></div>
+    <div class="foot-grid">
+      <div><a href="#" class="logo light" data-go="home"><span class="logo-mark"><svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="16" rx="3"/><path d="M1 26h30"/></svg></span>Tech<b>Store</b></a>
+        <p>Laptops, PC Gamer, composants et accessoires. Matériel vérifié, livré partout au Maroc.</p></div>
+      <div><h4>Boutique</h4><div id="footCats"></div></div>
+      <div><h4>Informations</h4><a href="#">À propos</a><a href="#">Livraison</a><a href="#">Retour & Garantie</a><a href="#">Contact</a></div>
+      <div><h4>Contact</h4><p>WhatsApp : <b>+212 600 000 000</b></p><p>Email : <b>contact@exemple.ma</b></p><p>Votre adresse, Ville, Maroc</p></div>
     </div>
-
-    <div class="features">
-      <div class="feat"><span>💵</span><div><b>Paiement à la livraison</b><small>Payez à la réception</small></div></div>
-      <div class="feat"><span>✅</span><div><b>Produits vérifiés</b><small>Qualité garantie</small></div></div>
-      <div class="feat"><span>🚚</span><div><b>Livraison selon la ville</b><small>Rapide et sécurisée</small></div></div>
-      <div class="feat"><span>💬</span><div><b>Support WhatsApp</b><small>Réponse rapide</small></div></div>
-    </div>
-
-    <div class="promo-cards">
-      <div class="pcard dark"><span class="kicker">GAMING SETUPS</span><h3>PC Gamer prêts à jouer</h3><p>Configurations puissantes pour gaming, streaming et performance.</p><a href="#" data-cat="Desktops">Découvrir →</a></div>
-      <div class="pcard"><span class="kicker">LAPTOPS PRO</span><h3>Performance mobile</h3><p>Laptops sélectionnés pour travail, études et usage professionnel.</p><a href="#" data-sub="Laptop Pro">Voir les modèles →</a></div>
-      <div class="pcard"><span class="kicker">ACCESSOIRES</span><h3>Setup complet</h3><p>Casques, claviers, souris et accessoires pour compléter votre espace.</p><a href="#" data-cat="Accessoires">Explorer →</a></div>
-    </div>
-
-    <h2 class="sec-title">CATEGORIES PRINCIPALES</h2>
-    <div class="cats" id="cats"></div>
-
-    <div class="offer">
-      <div><span class="kicker">OFFRES SPÉCIALES</span><h3>Promotions sur PC, Laptops & Accessoires</h3><p>Découvrez nos meilleures offres disponibles chez Tech Store.</p></div>
-      <a href="#" class="btn-gold" data-cat="promo">VOIR LES PROMOTIONS →</a>
-    </div>
-
-    <h2 class="sec-title">PRODUITS RECENTS</h2>
-    <div class="grid" id="recent"></div>
-
-    <div id="catSections"></div>
-
-    <div class="banner">
-      <span class="kicker">TECH STORE</span>
-      <h3>GAMING SETUPS, LAPTOPS<br>& COMPOSANTS</h3>
-      <p>Découvrez notre sélection de produits tech pour gaming, travail et performance.</p>
-      <a href="#" class="btn-gold" data-cat="all-shop">VOIR LA BOUTIQUE →</a>
-    </div>
-
-    <h2 class="sec-title">NOS MARQUES</h2>
-    <div class="brands" id="brands"></div>
-  </section>
-
-  <!-- Boutique / résultats -->
-  <section id="shop" hidden>
-    <h2 class="sec-title" id="shopTitle">BOUTIQUE</h2>
-    <p class="muted" id="shopCount"></p>
-    <div class="grid" id="shopGrid"></div>
-  </section>
-
-  <!-- Fiche produit -->
-  <section id="product" hidden></section>
-
-  <!-- Panier -->
-  <section id="cart" hidden>
-    <h2 class="sec-title">PANIER</h2>
-    <div id="cartBody"></div>
-  </section>
-</main>
-
-<footer>
-  <div class="container foot-card">
-    <div><h3 class="foot-logo">TECH STORE</h3><p>PC Store — Laptops, Gaming Setups, Composants & Accessoires.</p><p>Matériel tech sélectionné pour gaming, travail et performance.</p></div>
-    <div><h4>CONTACT</h4><p>WhatsApp : <b>+212 600 000 000</b></p><p>Téléphone : <b>+212 600 000 000</b></p><p>Email : <b>CONTACT@EXEMPLE.MA</b></p></div>
-    <div><h4>ADRESSE</h4><p>Votre adresse<br>Boutique N°00<br>Ville, Maroc</p></div>
-    <div><h4>BOUTIQUE</h4><a href="#" data-cat="all-shop">Tous les produits</a><a href="#" data-cat="Laptops">Laptops</a><a href="#" data-cat="Desktops">Desktops</a><a href="#" data-cat="Composants">Composants</a><a href="#" data-cat="Accessoires">Accessoires</a><a href="#" data-cat="Ecran">Écrans</a></div>
-    <div><h4>INFORMATIONS</h4><a href="#">À propos</a><a href="#">Livraison</a><a href="#">Retour & Garantie</a><a href="#">Contact</a></div>
+    <div class="copy">© 2026 Tech Store — Tous droits réservés · Paiement à la livraison</div>
   </div>
-  <div class="copy">© 2026 Tech Store — All rights reserved</div>
 </footer>
 
-<a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
-<div class="toast" id="toast"></div>
+<a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.5 2 2 3.5 4 4l1.2-1.1 2 .9c-.3 1.2-1.2 1.7-2.2 1.7-3 0-6-3-6-6 0-1 .5-1.9 1.7-2.2l.9 2z"/></svg></a>
+<div class="toast" id="toast" role="status"></div>
 <script src="app.js"></script>
 </body>
 </html>
