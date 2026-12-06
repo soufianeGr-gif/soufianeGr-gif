@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TECHSTORE_VERSION', '1.1.1' );
+define( 'TECHSTORE_VERSION', '2.0.0' );
 define( 'TECHSTORE_DIR', get_template_directory() );
 define( 'TECHSTORE_URI', get_template_directory_uri() );
 
@@ -76,9 +76,11 @@ function techstore_assets() {
 			'added'      => __( '✓ Ajouté au panier', 'techstore' ),
 			'wishAdd'    => __( '♥ Ajouté aux favoris', 'techstore' ),
 			'wishRemove' => __( 'Retiré des favoris', 'techstore' ),
+			'days'       => __( 'Jours', 'techstore' ),
 			'hours'      => __( 'Heures', 'techstore' ),
-			'min'        => __( 'Min', 'techstore' ),
-			'sec'        => __( 'Sec', 'techstore' ),
+			'copied'     => __( 'Lien copié', 'techstore' ),
+			'min'        => __( 'Minutes', 'techstore' ),
+			'sec'        => __( 'Secondes', 'techstore' ),
 		),
 	) );
 	// Accueil : le contenu de la page (blocs) n'est pas affiché, ses CSS ne servent à rien.

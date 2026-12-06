@@ -68,6 +68,18 @@ function techstore_icon( $name ) {
 		'whatsapp'  => '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.5 2 2 3.5 4 4l1.2-1.1 2 .9c-.3 1.2-1.2 1.7-2.2 1.7-3 0-6-3-6-6 0-1 .5-1.9 1.7-2.2l.9 2z"/>',
 		'left'      => '<path d="m15 6-6 6 6 6"/>',
 		'right'     => '<path d="m9 6 6 6-6 6"/>',
+		'arrow'     => '<path d="M5 12h14M13 6l6 6-6 6"/>',
+		'check'     => '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+		'gift'      => '<rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>',
+		'wallet'    => '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
+		'share'     => '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>',
+		'phone'     => '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+		'bolt'      => '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+		'grid'      => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+		'list'      => '<rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="3" y="14" width="6" height="6" rx="1.5"/><path d="M13 6h8M13 9h5M13 16h8M13 19h5"/>',
+		'spec'      => '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+		'reset'     => '<path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7M4 4v4.7h4.7"/>',
+		'cart-plus' => '<path d="M3 4h2l2.4 11h11l2-8H6.3"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M13 8v4M11 10h4"/>',
 	);
 	$d = isset( $i[ $name ] ) ? $i[ $name ] : $i['box'];
 	return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' . $d . '</svg>';
@@ -166,4 +178,32 @@ function techstore_logo_map() {
 		}
 	}
 	return $map;
+}
+
+/**
+ * Image d'une catégorie : sa vignette, sinon la photo d'un de ses produits, sinon une icône.
+ */
+function techstore_cat_image( $term, $size = 'woocommerce_thumbnail' ) {
+	$thumb = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+	if ( $thumb ) {
+		return wp_get_attachment_image( $thumb, $size, false, array( 'alt' => '', 'loading' => 'lazy' ) );
+	}
+	if ( function_exists( 'wc_get_products' ) ) {
+		$p = wc_get_products( array( 'limit' => 1, 'status' => 'publish', 'category' => array( $term->slug ), 'orderby' => 'date', 'order' => 'DESC' ) );
+		if ( $p && $p[0]->get_image_id() ) {
+			return wp_get_attachment_image( $p[0]->get_image_id(), $size, false, array( 'alt' => '', 'loading' => 'lazy' ) );
+		}
+	}
+	return techstore_cat_icon( $term );
+}
+
+/**
+ * URL d'une image de diapositive (pour les fonds des sections).
+ */
+function techstore_slide_url( $n ) {
+	$v = techstore_opt( "ts_slide{$n}_image" );
+	if ( is_numeric( $v ) && (int) $v ) {
+		return (string) wp_get_attachment_image_url( (int) $v, 'large' );
+	}
+	return (string) $v;
 }

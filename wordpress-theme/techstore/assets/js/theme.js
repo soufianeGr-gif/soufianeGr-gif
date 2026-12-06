@@ -24,6 +24,87 @@
 		});
 	}
 
+	/* Méga-menu des catégories */
+	var mw = $('.mega-wrap');
+	if (mw) {
+		var cb = $('.cat-btn', mw);
+		cb.addEventListener('click', function (e) {
+			e.stopPropagation();
+			var open = mw.classList.toggle('open');
+			cb.setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+		document.addEventListener('click', function (e) {
+			if (!mw.contains(e.target)) { mw.classList.remove('open'); cb.setAttribute('aria-expanded', 'false'); }
+		});
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape') mw.classList.remove('open'); });
+		$$('.mega-l > li', mw).forEach(function (li) {
+			li.addEventListener('mouseenter', function () {
+				if (window.matchMedia('(max-width: 860px)').matches) return;
+				$$('.mega-l > li', mw).forEach(function (x) { x.classList.toggle('on', x === li); });
+			});
+		});
+	}
+
+	/* Rangées défilantes (produits, catégories, marques) */
+	$$('[data-rail]').forEach(function (rail) {
+		var track = $('.rail-track', rail);
+		if (!track) return;
+		function upd() {
+			var max = track.scrollWidth - track.clientWidth - 2;
+			rail.classList.toggle('at-start', track.scrollLeft <= 2);
+			rail.classList.toggle('at-end', track.scrollLeft >= max);
+			rail.classList.toggle('no-scroll', max <= 0);
+		}
+		$$('.rail-btn', rail).forEach(function (b) {
+			b.addEventListener('click', function () {
+				track.scrollBy({ left: Number(b.dataset.dir) * track.clientWidth * 0.9, behavior: 'smooth' });
+			});
+		});
+		track.addEventListener('scroll', upd, { passive: true });
+		window.addEventListener('resize', upd);
+		upd();
+	});
+
+	/* Boutique : affichage grille / liste */
+	var VKEY = 'techstore-view', plist = $('.shop-main ul.products');
+	if (plist) {
+		var saved = null;
+		try { saved = localStorage.getItem(VKEY); } catch (e) {}
+		var view = saved || (window.matchMedia('(min-width: 1081px)').matches ? 'list' : 'grid');
+		var setView = function (v) {
+			plist.classList.toggle('as-list', v === 'list');
+			$$('[data-view]').forEach(function (b) { b.classList.toggle('on', b.dataset.view === v); b.setAttribute('aria-pressed', b.dataset.view === v ? 'true' : 'false'); });
+		};
+		setView(view);
+		$$('[data-view]').forEach(function (b) {
+			b.addEventListener('click', function () {
+				setView(b.dataset.view);
+				try { localStorage.setItem(VKEY, b.dataset.view); } catch (e) {}
+			});
+		});
+	}
+
+	/* Page produit : partager, aller aux onglets */
+	document.addEventListener('click', function (e) {
+		var sh = e.target.closest('[data-share]');
+		if (sh) {
+			e.preventDefault();
+			if (navigator.share) { navigator.share({ title: sh.dataset.title, url: sh.dataset.share }).catch(function () {}); }
+			else if (navigator.clipboard) { navigator.clipboard.writeText(sh.dataset.share).then(function () { toast(TS.i18n.copied || 'Lien copié'); }); }
+			return;
+		}
+		var gt = e.target.closest('[data-goto-tabs]');
+		if (gt) {
+			var tabs = $('.woocommerce-tabs');
+			if (tabs) {
+				e.preventDefault();
+				var t = $('.woocommerce-tabs .additional_information_tab a') || $('.woocommerce-tabs .description_tab a');
+				if (t) t.click();
+				tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			}
+		}
+	});
+
 	/* Filtres boutique (mobile) */
 	var ft = $('.filter-toggle'), side = $('#shop-side');
 	if (ft && side) {
@@ -80,7 +161,7 @@
 
 	/* Compte à rebours (fin de promo, sinon minuit) */
 	$$('.timer').forEach(function (el) {
-		var labels = [TS.i18n.hours || 'Heures', TS.i18n.min || 'Min', TS.i18n.sec || 'Sec'];
+		var L = TS.i18n;
 		function end() {
 			var d = Number(el.dataset.end);
 			if (d && d > Date.now()) return d;
@@ -88,9 +169,9 @@
 		}
 		function tick() {
 			var s = Math.max(0, Math.floor((end() - Date.now()) / 1000));
-			var h = Math.floor(s / 3600), parts = [h, Math.floor(s % 3600 / 60), s % 60];
-			if (h >= 24) { parts = [Math.floor(h / 24), h % 24, Math.floor(s % 3600 / 60)]; labels = ['Jours', labels[0], labels[1]]; }
-			el.innerHTML = parts.map(function (v, k) { return '<div><b>' + String(v).padStart(2, '0') + '</b><small>' + labels[k] + '</small></div>'; }).join('');
+			var parts = [[Math.floor(s / 86400), L.days || 'Jours'], [Math.floor(s % 86400 / 3600), L.hours || 'Heures'], [Math.floor(s % 3600 / 60), L.min || 'Min'], [s % 60, L.sec || 'Sec']];
+			if (!parts[0][0]) parts.shift();
+			el.innerHTML = parts.map(function (p) { return '<div><b>' + String(p[0]).padStart(2, '0') + '</b><small>' + p[1] + '</small></div>'; }).join('');
 		}
 		tick(); setInterval(tick, 1000);
 	});

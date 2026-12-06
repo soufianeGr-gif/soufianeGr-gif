@@ -106,13 +106,13 @@ function techstore_product_cat( $product ) {
 /**
  * Affiche une grille de produits.
  */
-function techstore_products_grid( $products ) {
+function techstore_products_grid( $products, $class = '' ) {
 	if ( ! $products ) {
 		return;
 	}
 	global $product;
 	$saved = $product;
-	echo '<ul class="products">';
+	echo '<ul class="products ' . esc_attr( $class ) . '">';
 	foreach ( $products as $p ) {
 		$product = $p; // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 		$GLOBALS['post'] = get_post( $p->get_id() ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
@@ -207,33 +207,162 @@ function techstore_cart_count_html() {
 	return '<span class="count cart-count">' . ( $n ? (int) $n : '' ) . '</span>';
 }
 add_filter( 'woocommerce_add_to_cart_fragments', function ( $f ) {
-	$f['span.cart-count'] = techstore_cart_count_html();
+	$f['span.cart-count']    = techstore_cart_count_html();
+	$f['span.ts-cart-total'] = techstore_cart_total_html();
 	return $f;
 } );
 
+/**
+ * Total du panier (header).
+ */
+function techstore_cart_total_html() {
+	$t = WC()->cart ? WC()->cart->get_cart_contents_total() + WC()->cart->get_cart_contents_tax() : 0;
+	return '<span class="ts-cart-total">' . wp_kses_post( wc_price( $t ) ) . '</span>';
+}
+
+/**
+ * Caractéristiques d'un produit (attributs visibles) : [ [ libellé, valeur ], … ].
+ */
+function techstore_specs( $product, $limit = 0 ) {
+	$out = array();
+	foreach ( $product->get_attributes() as $attr ) {
+		if ( ! $attr->get_visible() ) {
+			continue;
+		}
+		if ( $attr->is_taxonomy() ) {
+			$vals = wc_get_product_terms( $product->get_id(), $attr->get_name(), array( 'fields' => 'names' ) );
+		} else {
+			$vals = $attr->get_options();
+		}
+		$vals = array_filter( array_map( 'trim', (array) $vals ) );
+		if ( ! $vals ) {
+			continue;
+		}
+		$out[] = array( wc_attribute_label( $attr->get_name(), $product ), implode( ', ', $vals ) );
+		if ( $limit && count( $out ) >= $limit ) {
+			break;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Boutique : boutons « grille / liste ».
+ */
+add_action( 'woocommerce_before_shop_loop', function () {
+	echo '<div class="view-tg" role="group" aria-label="' . esc_attr__( 'Affichage', 'techstore' ) . '">';
+	echo '<button type="button" data-view="grid" aria-label="' . esc_attr__( 'Grille', 'techstore' ) . '">' . techstore_icon( 'grid' ) . '</button>'; // phpcs:ignore
+	echo '<button type="button" data-view="list" aria-label="' . esc_attr__( 'Liste', 'techstore' ) . '">' . techstore_icon( 'list' ) . '</button>'; // phpcs:ignore
+	echo '</div>';
+}, 25 );
+
 /* ---------------------------------------------------------------------------
- * Page produit
+ * Page produit : galerie | caractéristiques | achat
  * ------------------------------------------------------------------------- */
+remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_title', 5 );
+remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_rating', 10 );
+remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_price', 10 );
+remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_excerpt', 20 );
+remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_meta', 40 );
+add_action( 'woocommerce_single_product_summary', 'techstore_single_head', 5 );
+add_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_title', 8 );
+add_action( 'woocommerce_single_product_summary', 'techstore_single_ref', 9 );
+add_action( 'woocommerce_single_product_summary', 'techstore_single_boxes', 20 );
 add_action( 'woocommerce_single_product_summary', 'techstore_single_extras', 35 );
+add_action( 'woocommerce_before_single_product_summary', 'techstore_single_specs', 25 );
+
+/**
+ * Disponibilité + prix + économie.
+ */
+function techstore_single_head() {
+	global $product;
+	$in = $product->is_in_stock();
+	echo '<div class="buy-head"><span class="stock-pill ' . ( $in ? 'in' : 'out' ) . '">' . techstore_icon( $in ? 'check' : 'box' ) . ( $in ? esc_html__( 'En stock', 'techstore' ) : esc_html__( 'Rupture de stock', 'techstore' ) ) . '</span>'; // phpcs:ignore
+	echo '<div class="buy-price">';
+	woocommerce_template_single_price();
+	if ( $product->is_on_sale() && $product->is_type( 'simple' ) ) {
+		/* translators: %s: amount saved */
+		echo '<span class="save">' . sprintf( esc_html__( 'Économie %s', 'techstore' ), wp_kses_post( wc_price( (float) $product->get_regular_price() - (float) $product->get_sale_price() ) ) ) . '</span>';
+	}
+	echo '</div></div>';
+}
+
+/**
+ * Note, référence et catégorie sous le titre.
+ */
+function techstore_single_ref() {
+	global $product;
+	echo '<div class="ref-line">';
+	if ( wc_review_ratings_enabled() && $product->get_rating_count() ) {
+		echo wc_get_rating_html( $product->get_average_rating() ); // phpcs:ignore
+	}
+	$cat = techstore_product_cat( $product );
+	if ( $cat ) {
+		echo '<span>' . esc_html( $cat ) . '</span>';
+	}
+	if ( $product->get_sku() ) {
+		echo '<span class="sku">' . esc_html__( 'Réf.', 'techstore' ) . ' ' . esc_html( $product->get_sku() ) . '</span>';
+	}
+	echo '</div>';
+}
+
+/**
+ * Paiement / livraison.
+ */
+function techstore_single_boxes() {
+	echo '<div class="buy-boxes">';
+	echo '<div>' . techstore_icon( 'wallet' ) . '<span><b>' . esc_html__( 'Paiement à la livraison', 'techstore' ) . '</b><small>' . esc_html__( 'Payez à la réception', 'techstore' ) . '</small></span></div>'; // phpcs:ignore
+	echo '<div>' . techstore_icon( 'truck' ) . '<span><b>' . esc_html__( 'Livraison rapide', 'techstore' ) . '</b><small>' . esc_html__( 'Partout au Maroc', 'techstore' ) . '</small></span></div>'; // phpcs:ignore
+	echo '</div>';
+}
+
+/**
+ * Colonne du milieu : caractéristiques principales.
+ */
+function techstore_single_specs() {
+	global $product;
+	$specs = techstore_specs( $product );
+	$short = $product->get_short_description();
+	if ( ! $specs && ! $short ) {
+		return;
+	}
+	echo '<div class="ts-specs">';
+	echo '<h2>' . esc_html__( 'Caractéristiques principales', 'techstore' ) . '</h2>';
+	echo '<ul class="trust"><li>' . techstore_icon( 'shield' ) . esc_html__( 'Produit vérifié par nos techniciens', 'techstore' ) . '</li><li>' . techstore_icon( 'chat' ) . esc_html__( 'Conseil et support WhatsApp', 'techstore' ) . '</li></ul>'; // phpcs:ignore
+	if ( $specs ) {
+		echo '<table class="spec-t">';
+		foreach ( array_slice( $specs, 0, 8 ) as $sp ) {
+			echo '<tr><th>' . techstore_icon( 'spec' ) . esc_html( $sp[0] ) . '</th><td>' . esc_html( $sp[1] ) . '</td></tr>'; // phpcs:ignore
+		}
+		echo '</table>';
+		echo '<a class="btn line block" href="#tab-description" data-goto-tabs>' . esc_html__( 'Voir tous les détails', 'techstore' ) . '</a>';
+	} else {
+		echo '<div class="spec-short">' . wp_kses_post( wpautop( $short ) ) . '</div>';
+	}
+	echo '</div>';
+}
+
+/**
+ * WhatsApp, favoris, partager.
+ */
 function techstore_single_extras() {
 	global $product;
 	if ( ! $product ) {
 		return;
 	}
-	if ( ! techstore_whatsapp_number() || ! techstore_opt( 'ts_show_wa_btn' ) ) {
-		echo '<button type="button" class="btn ghost ts-wish-btn" data-wish="' . (int) $product->get_id() . '">' . techstore_icon( 'heart' ) . '<span>' . esc_html__( 'Ajouter aux favoris', 'techstore' ) . '</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput
-		techstore_perks();
-		return;
+	if ( techstore_whatsapp_number() && techstore_opt( 'ts_show_wa_btn' ) ) {
+		/* translators: 1: product name, 2: price, 3: URL */
+		$msg = sprintf( __( 'Salam, je suis intéressé par : %1$s (%2$s) — %3$s', 'techstore' ), $product->get_name(), wp_strip_all_tags( wc_price( wc_get_price_to_display( $product ) ) ), $product->get_permalink() );
+		echo '<a class="btn wa block ts-wa-order" href="' . esc_url( techstore_wa_link( html_entity_decode( $msg ) ) ) . '" target="_blank" rel="noopener">' . techstore_icon( 'whatsapp' ) . esc_html__( 'Commander via WhatsApp', 'techstore' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
-	/* translators: 1: product name, 2: price, 3: URL */
-	$msg = sprintf( __( 'Salam, je suis intéressé par : %1$s (%2$s) — %3$s', 'techstore' ), $product->get_name(), wp_strip_all_tags( wc_price( wc_get_price_to_display( $product ) ) ), $product->get_permalink() );
-	echo '<a class="btn wa block ts-wa-order" href="' . esc_url( techstore_wa_link( html_entity_decode( $msg ) ) ) . '" target="_blank" rel="noopener">' . techstore_icon( 'whatsapp' ) . esc_html__( 'Commander via WhatsApp', 'techstore' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput
-	echo '<button type="button" class="btn ghost ts-wish-btn" data-wish="' . (int) $product->get_id() . '">' . techstore_icon( 'heart' ) . '<span>' . esc_html__( 'Ajouter aux favoris', 'techstore' ) . '</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput
-	techstore_perks();
+	echo '<div class="buy-links">';
+	echo '<button type="button" class="ts-wish-btn" data-wish="' . (int) $product->get_id() . '">' . techstore_icon( 'heart' ) . '<span>' . esc_html__( 'Ajouter aux favoris', 'techstore' ) . '</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<button type="button" data-share="' . esc_url( $product->get_permalink() ) . '" data-title="' . esc_attr( $product->get_name() ) . '">' . techstore_icon( 'share' ) . esc_html__( 'Partager', 'techstore' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '</div>';
 }
 
 /**
- * Bloc « services » (page produit).
+ * Bloc « services » (bandeau).
  */
 function techstore_perks() {
 	echo '<div class="perks">';

@@ -16,8 +16,8 @@ if ( ! $cats || is_wp_error( $cats ) ) {
 }
 $current = is_tax( 'product_cat' ) ? get_queried_object() : null;
 ?>
-<div class="box">
-	<h3><?php esc_html_e( 'Catégories', 'techstore' ); ?></h3>
+<details class="fsec" open>
+	<summary><?php esc_html_e( 'Catégories', 'techstore' ); ?></summary>
 	<?php foreach ( $cats as $c ) : ?>
 		<?php
 		$kids = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $c->term_id, 'hide_empty' => true ) );
@@ -42,4 +42,4 @@ $current = is_tax( 'product_cat' ) ? get_queried_object() : null;
 			<?php endif; ?>
 		</div>
 	<?php endforeach; ?>
-</div>
+</details>

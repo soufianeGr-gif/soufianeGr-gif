@@ -22,6 +22,13 @@ function techstore_defaults() {
 		'ts_brands'        => 'Lenovo, ASUS, Dell, MSI, Acer, HP, Samsung, AMD, Intel, NVIDIA',
 		'ts_brand_logos'   => "Lenovo|https://sltechspace.ma/wp-content/uploads/2026/07/Lenovo_Global_Corporate_Logo-scaled.png\nDell|https://sltechspace.ma/wp-content/uploads/2026/07/Dell_Logo.png\nHP|https://sltechspace.ma/wp-content/uploads/2026/07/HP-Logo-1999-scaled.png\nMSI|https://sltechspace.ma/wp-content/uploads/2026/07/MSI_logo_for_share2017.png\nASUS|https://sltechspace.ma/wp-content/uploads/2026/07/AsusTek-black-logo.png\nAcer|https://sltechspace.ma/wp-content/uploads/2026/07/Acer-logo-digital-green-scaled.png\nIntel|https://sltechspace.ma/wp-content/uploads/2026/07/Intel_logo_2023.svg_.png\nAMD|https://sltechspace.ma/wp-content/uploads/2026/07/AMD_Logo.svg_.png\nNVIDIA|https://sltechspace.ma/wp-content/uploads/2026/07/Nvidia_logo.svg_-scaled.png\nRazer|https://sltechspace.ma/wp-content/uploads/2026/07/Razer-logo-scaled.png",
 		'ts_show_services' => true,
+		'ts_sale_show'     => true,
+		'ts_sale_tag'      => 'Offres spéciales',
+		'ts_sale_title'    => 'Promotions du moment',
+		'ts_sale_text'     => 'Des prix exceptionnels sur PC, laptops, composants & accessoires',
+		'ts_sale_end'      => '',
+		'ts_sale_link'     => '',
+		'ts_dark_cats'     => '',
 		'ts_show_wa_btn'   => true,
 		'ts_page_content'  => false,
 
@@ -119,6 +126,28 @@ function techstore_customize( $wp_customize ) {
 		'section'     => 'ts_home',
 		'type'        => 'text',
 	) );
+	// Bandeau promo avec compte à rebours.
+	$sale = array(
+		'ts_sale_tag'   => array( __( 'Bandeau promo — étiquette', 'techstore' ), 'text' ),
+		'ts_sale_title' => array( __( 'Bandeau promo — titre', 'techstore' ), 'text' ),
+		'ts_sale_text'  => array( __( 'Bandeau promo — texte', 'techstore' ), 'text' ),
+		'ts_sale_end'   => array( __( 'Bandeau promo — date de fin (AAAA-MM-JJ, vide = fin du mois)', 'techstore' ), 'text' ),
+		'ts_sale_link'  => array( __( 'Bandeau promo — lien (vide = produits en promo)', 'techstore' ), 'url' ),
+	);
+	$wp_customize->add_setting( 'ts_sale_show', array( 'default' => true, 'sanitize_callback' => 'wp_validate_boolean' ) );
+	$wp_customize->add_control( 'ts_sale_show', array( 'label' => __( 'Afficher le bandeau promo', 'techstore' ), 'section' => 'ts_home', 'type' => 'checkbox' ) );
+	foreach ( $sale as $id => $f ) {
+		$wp_customize->add_setting( $id, array( 'default' => $d[ $id ], 'sanitize_callback' => 'url' === $f[1] ? 'esc_url_raw' : 'sanitize_text_field' ) );
+		$wp_customize->add_control( $id, array( 'label' => $f[0], 'section' => 'ts_home', 'type' => $f[1] ) );
+	}
+	$wp_customize->add_setting( 'ts_dark_cats', array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) );
+	$wp_customize->add_control( 'ts_dark_cats', array(
+		'label'       => __( 'Sections par catégorie (fond sombre)', 'techstore' ),
+		'description' => __( 'Slugs des catégories séparés par des virgules (ex : composants, laptops). Vide = automatique.', 'techstore' ),
+		'section'     => 'ts_home',
+		'type'        => 'text',
+	) );
+
 	$wp_customize->add_setting( 'ts_brand_logos', array( 'default' => $d['ts_brand_logos'], 'sanitize_callback' => 'sanitize_textarea_field' ) );
 	$wp_customize->add_control( 'ts_brand_logos', array(
 		'label'       => __( 'Logos des marques', 'techstore' ),

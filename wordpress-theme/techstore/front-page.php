@@ -2,6 +2,9 @@
 /**
  * Page d'accueil de la boutique.
  *
+ * Sections : slider, catégories, bandeau promo, vitrines (nouveautés, meilleures ventes, promos),
+ * sections par catégorie (fond sombre), marques, services.
+ *
  * @package TechStore
  */
 
@@ -14,16 +17,39 @@ if ( ! class_exists( 'WooCommerce' ) ) {
 
 get_header();
 
-$top_cats = get_terms( array(
-	'taxonomy'   => 'product_cat',
-	'parent'     => 0,
-	'hide_empty' => true,
-	'exclude'    => array( (int) get_option( 'default_product_cat' ) ),
-) );
-$top_cats = is_wp_error( $top_cats ) ? array() : $top_cats;
+$top_cats = techstore_top_cats();
+$shop_url = wc_get_page_permalink( 'shop' );
+
+/**
+ * Vitrine : panneau à gauche + produits défilants à droite.
+ */
+$showcase = function ( $args ) {
+	if ( empty( $args['products'] ) ) {
+		return;
+	}
+	$bg = $args['image'] ? ' style="--bg:url(' . esc_url( $args['image'] ) . ')"' : '';
+	?>
+	<section class="showcase<?php echo $args['dark'] ? ' on-dark' : ''; ?>">
+		<div class="sc-panel<?php echo $args['image'] ? ' has-bg' : ''; ?>"<?php echo $bg; // phpcs:ignore ?>>
+			<?php if ( $args['tag'] ) : ?><span class="kicker"><?php echo esc_html( $args['tag'] ); ?></span><?php endif; ?>
+			<h2><?php echo esc_html( $args['title'] ); ?></h2>
+			<?php if ( $args['text'] ) : ?><p><?php echo esc_html( $args['text'] ); ?></p><?php endif; ?>
+			<?php if ( ! empty( $args['points'] ) ) : ?>
+				<ul class="ticks"><?php foreach ( $args['points'] as $pt ) : ?><li><?php echo techstore_icon( 'check' ); // phpcs:ignore ?><?php echo esc_html( $pt ); ?></li><?php endforeach; ?></ul>
+			<?php endif; ?>
+			<a class="btn" href="<?php echo esc_url( $args['link'] ); ?>"><?php echo esc_html( $args['btn'] ); ?><?php echo techstore_icon( 'arrow' ); // phpcs:ignore ?></a>
+		</div>
+		<div class="rail" data-rail>
+			<button type="button" class="rail-btn prev" data-dir="-1" aria-label="<?php esc_attr_e( 'Précédent', 'techstore' ); ?>"><?php echo techstore_icon( 'left' ); // phpcs:ignore ?></button>
+			<?php techstore_products_grid( $args['products'], 'rail-track' ); ?>
+			<button type="button" class="rail-btn next" data-dir="1" aria-label="<?php esc_attr_e( 'Suivant', 'techstore' ); ?>"><?php echo techstore_icon( 'right' ); // phpcs:ignore ?></button>
+		</div>
+	</section>
+	<?php
+};
 
 // Slides du Customizer.
-$arts   = array( 1 => array( 'laptop', '#3f6bff' ), 2 => array( 'desktop', '#7c9bff' ), 3 => array( 'headset', '#ff3b4a' ) );
+$arts   = array( 1 => array( 'laptop', '#3f6bff' ), 2 => array( 'desktop', '#7c9bff' ), 3 => array( 'headset', '#19c3ff' ) );
 $slides = array();
 for ( $n = 1; $n <= 3; $n++ ) {
 	if ( '' === trim( (string) techstore_opt( "ts_slide{$n}_title" ) ) ) {
@@ -31,12 +57,12 @@ for ( $n = 1; $n <= 3; $n++ ) {
 	}
 	$link = techstore_opt( "ts_slide{$n}_link" );
 	if ( ! $link ) {
-		$link = 3 === $n ? techstore_promo_url() : ( isset( $top_cats[ $n - 1 ] ) ? get_term_link( $top_cats[ $n - 1 ] ) : wc_get_page_permalink( 'shop' ) );
+		$link = 3 === $n ? techstore_promo_url() : ( isset( $top_cats[ $n - 1 ] ) ? get_term_link( $top_cats[ $n - 1 ] ) : $shop_url );
 	}
 	$slides[] = array( 'n' => $n, 'link' => $link );
 }
 ?>
-<div class="wrap">
+<div class="wrap home-wrap">
 
 	<?php if ( $slides ) : ?>
 	<section class="hero" aria-label="<?php esc_attr_e( 'Offres', 'techstore' ); ?>" data-hero>
@@ -50,7 +76,7 @@ for ( $n = 1; $n <= 3; $n++ ) {
 						<?php echo 0 === $i ? '<h1>' : '<h2>'; ?><?php echo esc_html( techstore_opt( "ts_slide{$n}_title" ) ); ?><?php echo 0 === $i ? '</h1>' : '</h2>'; ?>
 						<?php if ( techstore_opt( "ts_slide{$n}_text" ) ) : ?><p><?php echo esc_html( techstore_opt( "ts_slide{$n}_text" ) ); ?></p><?php endif; ?>
 						<?php if ( techstore_opt( "ts_slide{$n}_from" ) ) : ?><div class="from"><?php esc_html_e( 'À partir de', 'techstore' ); ?> <b><?php echo esc_html( techstore_opt( "ts_slide{$n}_from" ) ); ?></b></div><?php endif; ?>
-						<?php if ( techstore_opt( "ts_slide{$n}_btn" ) ) : ?><a class="btn <?php echo 3 === $n ? 'dark' : ''; ?>" href="<?php echo esc_url( $s['link'] ); ?>"><?php echo esc_html( techstore_opt( "ts_slide{$n}_btn" ) ); ?></a><?php endif; ?>
+						<?php if ( techstore_opt( "ts_slide{$n}_btn" ) ) : ?><a class="btn" href="<?php echo esc_url( $s['link'] ); ?>"><?php echo esc_html( techstore_opt( "ts_slide{$n}_btn" ) ); ?><?php echo techstore_icon( 'arrow' ); // phpcs:ignore ?></a><?php endif; ?>
 					</div>
 					<?php if ( ! $bg ) : ?>
 						<div class="slide-art"><?php echo techstore_art( $arts[ $n ][0], $arts[ $n ][1] ); // phpcs:ignore ?></div>
@@ -66,133 +92,172 @@ for ( $n = 1; $n <= 3; $n++ ) {
 	<?php endif; ?>
 
 	<?php if ( $top_cats ) : ?>
-		<div class="chips">
-			<?php foreach ( array_slice( $top_cats, 0, 10 ) as $c ) : ?>
-				<a class="chip" href="<?php echo esc_url( get_term_link( $c ) ); ?>">
-					<span class="ic"><?php echo techstore_cat_icon( $c ); // phpcs:ignore ?></span>
-					<span><b><?php echo esc_html( $c->name ); ?></b><small><?php echo esc_html( sprintf( _n( '%d produit', '%d produits', $c->count, 'techstore' ), $c->count ) ); ?></small></span>
-				</a>
-			<?php endforeach; ?>
-		</div>
+		<section class="cat-tiles rail" data-rail aria-label="<?php esc_attr_e( 'Catégories', 'techstore' ); ?>">
+			<button type="button" class="rail-btn prev" data-dir="-1" aria-label="<?php esc_attr_e( 'Précédent', 'techstore' ); ?>"><?php echo techstore_icon( 'left' ); // phpcs:ignore ?></button>
+			<div class="rail-track">
+				<?php foreach ( $top_cats as $c ) : ?>
+					<a class="cat-tile" href="<?php echo esc_url( get_term_link( $c ) ); ?>">
+						<span class="ct-img"><?php echo techstore_cat_image( $c ); // phpcs:ignore ?></span>
+						<b><?php echo esc_html( $c->name ); ?></b>
+						<small><?php echo esc_html( sprintf( _n( '%d produit', '%d produits', $c->count, 'techstore' ), $c->count ) ); ?></small>
+					</a>
+				<?php endforeach; ?>
+			</div>
+			<button type="button" class="rail-btn next" data-dir="1" aria-label="<?php esc_attr_e( 'Suivant', 'techstore' ); ?>"><?php echo techstore_icon( 'right' ); // phpcs:ignore ?></button>
+		</section>
 	<?php endif; ?>
 
-	<div class="layout">
-		<aside class="side home-side">
-			<?php get_template_part( 'template-parts/cat-tree' ); ?>
-			<?php
-			$best = wc_get_products( array( 'limit' => 4, 'status' => 'publish', 'orderby' => 'popularity', 'stock_status' => 'instock' ) );
-			if ( $best ) :
-				?>
-				<div class="box"><h3><?php esc_html_e( 'Meilleures ventes', 'techstore' ); ?></h3><?php array_map( 'techstore_mini', $best ); ?></div>
-			<?php endif; ?>
-			<?php if ( techstore_opt( 'ts_show_services' ) ) : ?>
-				<?php get_template_part( 'template-parts/services' ); ?>
-			<?php endif; ?>
-		</aside>
-
-		<div>
-			<?php
-			$new      = wc_get_products( array( 'limit' => 4, 'status' => 'publish', 'orderby' => 'date', 'order' => 'DESC' ) );
-			$sale_ids = wc_get_product_ids_on_sale();
-			$promo    = $sale_ids ? wc_get_products( array( 'limit' => 4, 'status' => 'publish', 'include' => array_slice( $sale_ids, 0, 40 ), 'orderby' => 'rand', 'exclude' => array_map( function ( $p ) { return $p->get_id(); }, $new ) ) ) : array();
-			$cheap    = wc_get_products( array( 'limit' => 4, 'status' => 'publish', 'stock_status' => 'instock', 'orderby' => 'meta_value_num', 'meta_key' => '_price', 'order' => 'ASC' ) );
-			$lists    = array_filter( array(
-				__( 'Nouveautés', 'techstore' )  => $new,
-				__( 'En promo', 'techstore' )    => $promo,
-				__( 'Petits prix', 'techstore' ) => $cheap,
-			) );
-			if ( $lists ) :
-				?>
-				<div class="lists">
-					<?php foreach ( $lists as $title => $items ) : ?>
-						<div><h3 class="sec-h"><?php echo esc_html( $title ); ?></h3><?php array_map( 'techstore_mini', $items ); ?></div>
-					<?php endforeach; ?>
-				</div>
-			<?php endif; ?>
-
-			<?php
+	<?php
+	if ( techstore_opt( 'ts_sale_show' ) ) :
+		$end  = 0;
+		$date = trim( (string) techstore_opt( 'ts_sale_end' ) );
+		if ( $date && strtotime( $date . ' 23:59:59' ) ) {
+			$end = strtotime( $date . ' 23:59:59 ' . wp_timezone_string() );
+		}
+		if ( ! $end ) {
 			$deal = techstore_deal_product();
-			if ( $deal ) :
-				$end = $deal->get_date_on_sale_to();
-				?>
-				<h3 class="sec-h"><?php esc_html_e( 'Offre du jour', 'techstore' ); ?></h3>
-				<section class="deal">
-					<a class="art" href="<?php echo esc_url( $deal->get_permalink() ); ?>"><?php echo $deal->get_image( 'woocommerce_single' ); // phpcs:ignore ?></a>
-					<div>
-						<span class="lbl"><?php echo esc_html( techstore_product_cat( $deal ) ); ?></span>
-						<h3><a href="<?php echo esc_url( $deal->get_permalink() ); ?>"><?php echo esc_html( $deal->get_name() ); ?></a></h3>
-						<?php if ( $deal->get_short_description() ) : ?><div class="desc"><?php echo wp_kses_post( wp_trim_words( $deal->get_short_description(), 30 ) ); ?></div><?php endif; ?>
-						<div class="pr big"><?php echo $deal->get_price_html(); // phpcs:ignore ?></div>
-						<?php if ( $deal->is_on_sale() && $deal->is_type( 'simple' ) ) : ?>
-							<p class="desc"><?php esc_html_e( 'Vous économisez', 'techstore' ); ?> <b><?php echo wp_kses_post( wc_price( (float) $deal->get_regular_price() - (float) $deal->get_sale_price() ) ); ?></b></p>
-						<?php endif; ?>
-						<span class="lbl"><?php esc_html_e( "L'offre se termine dans", 'techstore' ); ?></span>
-						<div class="timer" data-end="<?php echo $end ? (int) $end->getTimestamp() * 1000 : ''; ?>"></div>
-						<div class="buy">
-							<?php if ( $deal->is_purchasable() && $deal->is_in_stock() && $deal->is_type( 'simple' ) ) : ?>
-								<a href="<?php echo esc_url( $deal->add_to_cart_url() ); ?>" data-quantity="1" data-product_id="<?php echo (int) $deal->get_id(); ?>" class="btn add_to_cart_button ajax_add_to_cart" rel="nofollow"><?php esc_html_e( 'Ajouter au panier', 'techstore' ); ?></a>
-							<?php endif; ?>
-							<a class="btn ghost" href="<?php echo esc_url( $deal->get_permalink() ); ?>"><?php esc_html_e( 'Détails', 'techstore' ); ?></a>
-						</div>
-					</div>
-				</section>
-			<?php endif; ?>
+			$to   = $deal ? $deal->get_date_on_sale_to() : null;
+			$end  = $to ? $to->getTimestamp() : strtotime( 'last day of this month 23:59:59 ' . wp_timezone_string() );
+		}
+		$sale_link = techstore_opt( 'ts_sale_link' ) ? techstore_opt( 'ts_sale_link' ) : techstore_promo_url();
+		$sale_cats = array_slice( $top_cats, 0, 4 );
+		?>
+		<section class="sale-band">
+			<div class="sb-tag"><?php echo techstore_icon( 'bolt' ); // phpcs:ignore ?><span><?php echo esc_html( techstore_opt( 'ts_sale_tag' ) ); ?></span></div>
+			<div class="sb-txt">
+				<h2><?php echo esc_html( techstore_opt( 'ts_sale_title' ) ); ?></h2>
+				<p><?php echo esc_html( techstore_opt( 'ts_sale_text' ) ); ?></p>
+				<?php if ( $sale_cats ) : ?>
+					<ul><?php foreach ( $sale_cats as $c ) : ?><li><?php echo esc_html( $c->name ); ?></li><?php endforeach; ?></ul>
+				<?php endif; ?>
+			</div>
+			<div class="timer" data-end="<?php echo (int) $end * 1000; ?>"></div>
+			<a class="btn" href="<?php echo esc_url( $sale_link ); ?>"><?php esc_html_e( 'Voir les offres', 'techstore' ); ?><?php echo techstore_icon( 'right' ); // phpcs:ignore ?></a>
+		</section>
+	<?php endif; ?>
 
-			<?php
-			$panels = array( 'all' => array( __( 'Tous', 'techstore' ), wc_get_products( array( 'limit' => 8, 'status' => 'publish', 'orderby' => 'date', 'order' => 'DESC' ) ) ) );
-			foreach ( array_slice( $top_cats, 0, 6 ) as $c ) {
-				$items = wc_get_products( array( 'limit' => 8, 'status' => 'publish', 'category' => array( $c->slug ) ) );
-				if ( $items ) {
-					$panels[ $c->slug ] = array( $c->name, $items );
-				}
+	<?php
+	$new_items  = wc_get_products( array( 'limit' => 10, 'status' => 'publish', 'orderby' => 'date', 'order' => 'DESC', 'stock_status' => 'instock' ) );
+	$best_items = wc_get_products( array( 'limit' => 10, 'status' => 'publish', 'orderby' => 'popularity', 'stock_status' => 'instock' ) );
+	$sale_ids   = wc_get_product_ids_on_sale();
+	$sale_items = $sale_ids ? wc_get_products( array( 'limit' => 10, 'status' => 'publish', 'include' => array_slice( $sale_ids, 0, 60 ), 'stock_status' => 'instock', 'orderby' => 'date', 'order' => 'DESC' ) ) : array();
+
+	$showcase( array(
+		'tag'      => __( 'Nouveau', 'techstore' ),
+		'title'    => __( 'Nouveautés', 'techstore' ),
+		'text'     => __( 'Les dernières sorties gaming et high-tech à ne pas manquer.', 'techstore' ),
+		'image'    => techstore_slide_url( 2 ),
+		'link'     => add_query_arg( 'orderby', 'date', $shop_url ),
+		'btn'      => __( 'Voir tout', 'techstore' ),
+		'products' => $new_items,
+		'dark'     => false,
+	) );
+	$showcase( array(
+		'tag'      => __( 'Top ventes', 'techstore' ),
+		'title'    => __( 'Meilleures ventes', 'techstore' ),
+		'text'     => __( 'Les produits préférés de nos clients.', 'techstore' ),
+		'image'    => techstore_slide_url( 1 ),
+		'link'     => add_query_arg( 'orderby', 'popularity', $shop_url ),
+		'btn'      => __( 'Voir tout', 'techstore' ),
+		'products' => $best_items,
+		'dark'     => false,
+	) );
+
+	// Sections sombres par catégorie (onglets = sous-catégories).
+	$dark = array();
+	$want = array_filter( array_map( 'trim', explode( ',', (string) techstore_opt( 'ts_dark_cats' ) ) ) );
+	foreach ( $top_cats as $c ) {
+		if ( $want ? in_array( $c->slug, $want, true ) : true ) {
+			$kids = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => $c->term_id, 'hide_empty' => true ) );
+			if ( $kids && ! is_wp_error( $kids ) ) {
+				$dark[] = array( $c, array_slice( $kids, 0, 5 ) );
 			}
-			if ( $panels['all'][1] ) :
-				?>
-				<section class="tabbed" data-tabs>
-					<div class="grid-head">
-						<h3 class="sec-h"><?php esc_html_e( 'Nos produits', 'techstore' ); ?></h3>
-						<div class="tabs" role="tablist">
-							<?php $first = true; foreach ( $panels as $key => $panel ) : ?>
-								<button type="button" role="tab" data-tab="<?php echo esc_attr( $key ); ?>" class="<?php echo $first ? 'on' : ''; ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>"><?php echo esc_html( $panel[0] ); ?></button>
-							<?php $first = false; endforeach; ?>
-						</div>
-					</div>
-					<?php $first = true; foreach ( $panels as $key => $panel ) : ?>
-						<div class="panel" data-panel="<?php echo esc_attr( $key ); ?>" <?php echo $first ? '' : 'hidden'; ?>>
-							<?php techstore_products_grid( $panel[1] ); ?>
-						</div>
-					<?php $first = false; endforeach; ?>
-					<div class="center"><a class="btn ghost" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>"><?php esc_html_e( 'Voir tous les produits', 'techstore' ); ?></a></div>
-				</section>
-			<?php endif; ?>
-
-			<?php
-			$logos = array_filter( techstore_brands(), function ( $b ) {
-				return '' !== $b[4];
-			} );
-			if ( $logos ) :
-				?>
-				<h3 class="sec-h"><?php esc_html_e( 'Nos marques', 'techstore' ); ?></h3>
-				<div class="brand-logos">
-					<?php foreach ( $logos as $b ) : ?>
-						<a href="<?php echo esc_url( $b[1] ); ?>" title="<?php echo esc_attr( $b[0] ); ?>"><img src="<?php echo esc_url( $b[4] ); ?>" alt="<?php echo esc_attr( $b[0] ); ?>" loading="lazy" decoding="async" width="160" height="60"></a>
-					<?php endforeach; ?>
+		}
+	}
+	$dark = array_slice( $dark, 0, $want ? 4 : 2 );
+	foreach ( $dark as $d_i => $d ) :
+		list( $cat, $kids ) = $d;
+		$panels = array();
+		foreach ( $kids as $k ) {
+			$items = wc_get_products( array( 'limit' => 10, 'status' => 'publish', 'category' => array( $k->slug ), 'orderby' => 'date', 'order' => 'DESC' ) );
+			if ( $items ) {
+				$panels[] = array( $k, $items );
+			}
+		}
+		if ( ! $panels ) {
+			continue;
+		}
+		?>
+		<section class="dark-sec" data-tabs>
+			<div class="ds-head">
+				<h2><span class="slash"></span><?php echo esc_html( $cat->name ); ?></h2>
+				<p><?php echo $cat->description ? esc_html( wp_trim_words( $cat->description, 18 ) ) : esc_html( sprintf( __( 'Notre sélection %s, testée et livrée partout au Maroc.', 'techstore' ), mb_strtolower( $cat->name ) ) ); ?></p>
+			</div>
+			<div class="ds-tabs" role="tablist">
+				<?php foreach ( $panels as $i => $pn ) : ?>
+					<button type="button" role="tab" data-tab="<?php echo esc_attr( $pn[0]->slug ); ?>" class="<?php echo 0 === $i ? 'on' : ''; ?>" aria-selected="<?php echo 0 === $i ? 'true' : 'false'; ?>"><span class="ic"><?php echo techstore_cat_icon( $pn[0] ); // phpcs:ignore ?></span><?php echo esc_html( $pn[0]->name ); ?></button>
+				<?php endforeach; ?>
+				<a class="ds-all" href="<?php echo esc_url( get_term_link( $cat ) ); ?>"><?php esc_html_e( 'Voir tout', 'techstore' ); ?><?php echo techstore_icon( 'right' ); // phpcs:ignore ?></a>
+			</div>
+			<?php foreach ( $panels as $i => $pn ) : ?>
+				<div class="ds-panel" data-panel="<?php echo esc_attr( $pn[0]->slug ); ?>" <?php echo 0 === $i ? '' : 'hidden'; ?>>
+					<?php
+					$showcase( array(
+						'tag'      => $cat->name,
+						'title'    => $pn[0]->name,
+						'text'     => $pn[0]->description ? wp_trim_words( $pn[0]->description, 14 ) : sprintf( _n( '%d produit disponible', '%d produits disponibles', $pn[0]->count, 'techstore' ), $pn[0]->count ),
+						'points'   => array( __( 'Produits vérifiés', 'techstore' ), __( 'Paiement à la livraison', 'techstore' ), __( 'Livraison partout au Maroc', 'techstore' ) ),
+						'image'    => techstore_slide_url( 0 === $d_i ? 2 : 1 ),
+						'link'     => get_term_link( $pn[0] ),
+						'btn'      => __( 'Découvrir la sélection', 'techstore' ),
+						'products' => $pn[1],
+						'dark'     => true,
+					) );
+					?>
 				</div>
-			<?php endif; ?>
+			<?php endforeach; ?>
+		</section>
+	<?php endforeach; ?>
 
-			<?php if ( count( $top_cats ) >= 2 ) : ?>
-				<div class="strip">
-					<?php foreach ( array( array( 2, 'p1', 'gpu', '#7c9bff' ), array( 3, 'p2', 'monitor', '#9fb4ff' ) ) as $b ) : ?>
-						<?php $c = isset( $top_cats[ $b[0] ] ) ? $top_cats[ $b[0] ] : $top_cats[ $b[0] - 2 ]; ?>
-						<a class="promo <?php echo esc_attr( $b[1] ); ?>" href="<?php echo esc_url( get_term_link( $c ) ); ?>">
-							<div><span><?php echo esc_html( $c->name ); ?></span><h3><?php echo $c->description ? esc_html( wp_trim_words( $c->description, 8 ) ) : esc_html( sprintf( __( 'Découvrez nos %s', 'techstore' ), mb_strtolower( $c->name ) ) ); ?></h3><span class="btn"><?php esc_html_e( 'Explorer', 'techstore' ); ?></span></div>
-							<?php echo techstore_art( $b[2], $b[3] ); // phpcs:ignore ?>
+	<?php
+	$showcase( array(
+		'tag'      => __( 'Promos', 'techstore' ),
+		'title'    => __( 'Bons plans', 'techstore' ),
+		'text'     => __( 'Les meilleures remises du moment, dans la limite des stocks.', 'techstore' ),
+		'image'    => techstore_slide_url( 3 ),
+		'link'     => techstore_promo_url(),
+		'btn'      => __( 'Voir les promos', 'techstore' ),
+		'products' => $sale_items,
+		'dark'     => false,
+	) );
+	?>
+
+	<?php
+	$logos = array_filter( techstore_brands(), function ( $b ) {
+		return '' !== $b[4];
+	} );
+	if ( $logos ) :
+		?>
+		<section class="brands-sec">
+			<div class="bs-head">
+				<span class="kicker"><?php esc_html_e( 'Nos marques', 'techstore' ); ?></span>
+				<h2><?php esc_html_e( 'Les marques qui comptent', 'techstore' ); ?></h2>
+				<p><?php esc_html_e( 'Laptops, composants et périphériques des plus grandes marques.', 'techstore' ); ?></p>
+			</div>
+			<div class="rail" data-rail>
+				<button type="button" class="rail-btn prev" data-dir="-1" aria-label="<?php esc_attr_e( 'Précédent', 'techstore' ); ?>"><?php echo techstore_icon( 'left' ); // phpcs:ignore ?></button>
+				<div class="rail-track brand-logos">
+					<?php foreach ( $logos as $b ) : ?>
+						<a class="brand-card" href="<?php echo esc_url( $b[1] ); ?>">
+							<span class="bl"><img src="<?php echo esc_url( $b[4] ); ?>" alt="<?php echo esc_attr( $b[0] ); ?>" loading="lazy" decoding="async" width="160" height="60"></span>
+							<span class="bx"><?php esc_html_e( 'Explorer', 'techstore' ); ?><?php echo techstore_icon( 'arrow' ); // phpcs:ignore ?></span>
 						</a>
 					<?php endforeach; ?>
 				</div>
-			<?php endif; ?>
-		</div>
-	</div>
+				<button type="button" class="rail-btn next" data-dir="1" aria-label="<?php esc_attr_e( 'Suivant', 'techstore' ); ?>"><?php echo techstore_icon( 'right' ); // phpcs:ignore ?></button>
+			</div>
+		</section>
+	<?php endif; ?>
 
 	<?php
 	// Contenu de l'ancienne page d'accueil (Elementor…) : seulement si activé dans le Customizer.

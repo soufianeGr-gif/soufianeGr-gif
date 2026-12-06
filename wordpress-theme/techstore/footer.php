@@ -9,47 +9,33 @@ defined( 'ABSPATH' ) || exit;
 ?>
 </main>
 
+<?php if ( techstore_opt( 'ts_show_services' ) ) : ?>
+	<div class="wrap"><?php get_template_part( 'template-parts/services' ); ?></div>
+<?php endif; ?>
+
 <footer class="footer">
 	<div class="wrap">
-		<?php
-		$brands = function_exists( 'techstore_brands' ) ? techstore_brands() : array();
-		if ( $brands ) :
-			?>
-			<div class="foot-brands">
-				<?php foreach ( $brands as $b ) : ?>
-					<a href="<?php echo esc_url( $b[1] ); ?>" title="<?php echo esc_attr( $b[0] ); ?>">
-						<?php if ( $b[4] ) : ?>
-							<img src="<?php echo esc_url( $b[4] ); ?>" alt="<?php echo esc_attr( $b[0] ); ?>" loading="lazy" decoding="async" width="110" height="34">
-						<?php else : ?>
-							<?php echo esc_html( $b[0] ); ?>
-						<?php endif; ?>
-					</a>
-				<?php endforeach; ?>
-			</div>
-		<?php endif; ?>
-
 		<div class="foot-grid">
-			<div>
+			<div class="foot-about">
 				<?php if ( has_custom_logo() ) : ?>
 					<div class="logo-img foot-logo"><?php the_custom_logo(); ?></div>
 				<?php else : ?>
-					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="logo light"><span class="logo-mark"><?php echo techstore_icon( 'laptop' ); // phpcs:ignore ?></span><?php echo esc_html( get_bloginfo( 'name' ) ); ?></a>
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="logo"><span class="logo-mark"><?php echo techstore_icon( 'laptop' ); // phpcs:ignore ?></span><?php echo esc_html( get_bloginfo( 'name' ) ); ?></a>
 				<?php endif; ?>
 				<p><?php echo esc_html( techstore_opt( 'ts_footer_about' ) ); ?></p>
+				<?php if ( techstore_whatsapp_number() ) : ?>
+					<a class="btn wa" href="<?php echo esc_url( techstore_wa_link() ); ?>" target="_blank" rel="noopener"><?php echo techstore_icon( 'whatsapp' ); // phpcs:ignore ?><?php esc_html_e( 'Écrire sur WhatsApp', 'techstore' ); ?></a>
+				<?php endif; ?>
 			</div>
 			<?php if ( taxonomy_exists( 'product_cat' ) ) : ?>
 				<div>
 					<h4><?php esc_html_e( 'Boutique', 'techstore' ); ?></h4>
 					<ul class="foot-links">
 						<li><a href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>"><?php esc_html_e( 'Tous les produits', 'techstore' ); ?></a></li>
-						<?php
-						$cats = get_terms( array( 'taxonomy' => 'product_cat', 'parent' => 0, 'hide_empty' => true, 'exclude' => array( (int) get_option( 'default_product_cat' ) ) ) );
-						foreach ( (array) $cats as $c ) {
-							if ( ! is_wp_error( $c ) ) {
-								echo '<li><a href="' . esc_url( get_term_link( $c ) ) . '">' . esc_html( $c->name ) . '</a></li>';
-							}
-						}
-						?>
+						<?php foreach ( techstore_top_cats() as $c ) : ?>
+							<li><a href="<?php echo esc_url( get_term_link( $c ) ); ?>"><?php echo esc_html( $c->name ); ?></a></li>
+						<?php endforeach; ?>
+						<li><a class="hot" href="<?php echo esc_url( techstore_promo_url() ); ?>"><?php esc_html_e( 'Promotions', 'techstore' ); ?></a></li>
 					</ul>
 				</div>
 			<?php endif; ?>
@@ -59,18 +45,24 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 			<div>
 				<h4><?php esc_html_e( 'Contact', 'techstore' ); ?></h4>
-				<?php if ( techstore_opt( 'ts_phone' ) ) : ?>
-					<p><?php esc_html_e( 'WhatsApp :', 'techstore' ); ?> <b><?php echo esc_html( techstore_opt( 'ts_phone' ) ); ?></b></p>
-				<?php endif; ?>
-				<?php if ( techstore_opt( 'ts_email' ) ) : ?>
-					<p><?php esc_html_e( 'Email :', 'techstore' ); ?> <b><?php echo esc_html( techstore_opt( 'ts_email' ) ); ?></b></p>
-				<?php endif; ?>
-				<?php if ( techstore_opt( 'ts_address' ) ) : ?>
-					<p><?php echo nl2br( esc_html( techstore_opt( 'ts_address' ) ) ); ?></p>
-				<?php endif; ?>
+				<ul class="foot-contact">
+					<?php if ( techstore_opt( 'ts_phone' ) ) : ?>
+						<li><?php echo techstore_icon( 'phone' ); // phpcs:ignore ?><a href="<?php echo esc_url( techstore_wa_link() ); ?>" target="_blank" rel="noopener"><?php echo esc_html( techstore_opt( 'ts_phone' ) ); ?></a></li>
+					<?php endif; ?>
+					<?php if ( techstore_opt( 'ts_email' ) ) : ?>
+						<li><?php echo techstore_icon( 'chat' ); // phpcs:ignore ?><a href="mailto:<?php echo esc_attr( techstore_opt( 'ts_email' ) ); ?>"><?php echo esc_html( techstore_opt( 'ts_email' ) ); ?></a></li>
+					<?php endif; ?>
+					<?php if ( techstore_opt( 'ts_address' ) ) : ?>
+						<li><?php echo techstore_icon( 'box' ); // phpcs:ignore ?><span><?php echo nl2br( esc_html( techstore_opt( 'ts_address' ) ) ); ?></span></li>
+					<?php endif; ?>
+				</ul>
 			</div>
 		</div>
-		<div class="copy">© <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php echo esc_html( get_bloginfo( 'name' ) ); ?> — <?php esc_html_e( 'Tous droits réservés', 'techstore' ); ?></div>
+		<div class="foot-bar">
+			<span>© <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php echo esc_html( get_bloginfo( 'name' ) ); ?></span>
+			<span class="pay"><?php echo techstore_icon( 'wallet' ); // phpcs:ignore ?><?php esc_html_e( 'Paiement à la livraison', 'techstore' ); ?></span>
+			<span class="pay"><?php echo techstore_icon( 'truck' ); // phpcs:ignore ?><?php esc_html_e( 'Livraison partout au Maroc', 'techstore' ); ?></span>
+		</div>
 	</div>
 </footer>
 

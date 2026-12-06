@@ -19,7 +19,7 @@ Les produits, catégories et marques s'ajoutent depuis WordPress → **Produits*
 | Contact & WhatsApp | Numéro WhatsApp (ex : `212612345678`), téléphone, email, adresse, texte de la barre du haut |
 | Contact & WhatsApp | + case « Bouton Commander via WhatsApp » (décochez si vous avez déjà un autre bouton WhatsApp) |
 | Slider de l'accueil | 3 diapositives : étiquette, titre, texte, bouton, lien, **image de fond** (texte blanc par-dessus) |
-| Accueil | Offre du jour (ID), **logos des marques** (une ligne `Nom|URL du logo`), bloc « Nos services », case « Afficher aussi le contenu de la page d'accueil (Elementor) » — désactivée par défaut |
+| Accueil | **Bandeau promo** (titre, texte, date de fin du compte à rebours), **sections par catégorie** (slugs, ex : `composants, laptops`), offre du jour (ID), **logos des marques** (une ligne `Nom|URL du logo`), bloc « Nos services », case « Afficher aussi le contenu de la page d'accueil (Elementor) » — désactivée par défaut |
 
 Le logo se met dans **Apparence → Personnaliser → Identité du site**.
 
@@ -50,14 +50,20 @@ Le bouton « Commander via WhatsApp » apparaît en plus sur :
 - **Ancien bouton « DEMANDER SUR WHATSAPP »** (snippet) : désactivez-le dans Snippets, sinon il y a deux boutons WhatsApp sur la page produit.
 - **Léger** : une seule police (titres), pas de scripts emoji, pas de CSS de blocs sur l'accueil, première image du slider chargée en priorité. Gardez un plugin de cache (LiteSpeed Cache…) et désactivez Elementor si plus aucune page ne l'utilise.
 
-## Ce que contient le thème
+## Ce que contient le thème (version 2)
 
+- **Header** : barre du haut (téléphone, favoris, compte), recherche avec catégories, boîte « Panier : total ».
+- **Bouton « Nos catégories »** : méga-menu (catégories → sous-catégories + 2 produits en sélection). Le menu « Menu principal » s'affiche à côté.
 - **Accueil** :
-  - slider et cartes catégories ;
-  - listes Nouveautés / En promo / Petits prix ;
-  - offre du jour avec compte à rebours ;
-  - produits par onglets et bannières.
-- **Boutique** : filtre prix et « en stock », catégories en accordéon, marques, tri WooCommerce.
+  - slider plein écran avec vos photos ;
+  - tuiles des catégories (vignette de la catégorie, sinon photo d'un produit) ;
+  - bandeau promo avec compte à rebours ;
+  - vitrines défilantes : Nouveautés, Meilleures ventes, Bons plans ;
+  - sections sombres par catégorie avec onglets des sous-catégories ;
+  - marques (logos) et bandeau services.
+- **Boutique** : vue **liste** (caractéristiques + prix à droite) ou **grille**, sous-catégories en haut, filtres repliables (prix, disponibilité, catégories, marques), tri WooCommerce.
+- **Page produit** : 3 colonnes — photos | caractéristiques principales (attributs) | achat (stock, prix, économie, paiement/livraison, quantité, WhatsApp, favoris, partager).
+- **Astuce** : ajoutez une image à chaque catégorie (Produits → Catégories) et des attributs aux produits (Processeur, RAM, Stockage…) : ils s'affichent dans les cartes et sur la page produit.
 - **Lien « Promos »** : `/shop/?promo=1` (seulement les produits en promotion).
 - **Favoris (♡)** : enregistrés dans le navigateur du client, page « Favoris » créée automatiquement.
 - **Header** : compteur du panier mis à jour sans recharger la page.

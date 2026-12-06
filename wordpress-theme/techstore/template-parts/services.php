@@ -1,6 +1,6 @@
 <?php
 /**
- * Bloc « Nos services ».
+ * Bandeau « services » (au-dessus du pied de page).
  *
  * @package TechStore
  */
@@ -8,15 +8,15 @@
 defined( 'ABSPATH' ) || exit;
 
 $items = array(
-	array( 'truck', __( 'Livraison partout au Maroc', 'techstore' ), __( 'Rapide et sécurisée', 'techstore' ) ),
-	array( 'cash', __( 'Paiement à la livraison', 'techstore' ), __( 'Payez à la réception', 'techstore' ) ),
-	array( 'shield', __( 'Produits vérifiés', 'techstore' ), __( 'Testés avant envoi', 'techstore' ) ),
-	array( 'chat', __( 'Support WhatsApp', 'techstore' ), __( 'Réponse rapide', 'techstore' ) ),
+	array( 'truck', __( 'Livraison partout', 'techstore' ), __( 'Rapide, partout au Maroc', 'techstore' ) ),
+	array( 'shield', __( 'Garantie & SAV', 'techstore' ), __( 'Produits vérifiés avant envoi', 'techstore' ) ),
+	array( 'whatsapp', __( 'Support WhatsApp', 'techstore' ), __( 'Conseil avant et après achat', 'techstore' ) ),
+	array( 'gift', __( 'Promos régulières', 'techstore' ), __( 'Des offres toute l\'année', 'techstore' ) ),
+	array( 'wallet', __( 'Paiement à la livraison', 'techstore' ), __( 'Vous payez à la réception', 'techstore' ) ),
 );
 ?>
-<div class="box services">
-	<h3><?php esc_html_e( 'Nos services', 'techstore' ); ?></h3>
+<section class="services-band" aria-label="<?php esc_attr_e( 'Nos services', 'techstore' ); ?>">
 	<?php foreach ( $items as $it ) : ?>
 		<div class="sv"><span class="ic"><?php echo techstore_icon( $it[0] ); // phpcs:ignore ?></span><div><b><?php echo esc_html( $it[1] ); ?></b><small><?php echo esc_html( $it[2] ); ?></small></div></div>
 	<?php endforeach; ?>
-</div>
+</section>
