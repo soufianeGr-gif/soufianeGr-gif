@@ -153,3 +153,33 @@ function techstore_info_pages() {
 	}
 	return $pages;
 }
+
+/**
+ * Menus créés en anglais : affiche les libellés courants en français
+ * (le menu enregistré n'est pas modifié).
+ */
+function techstore_menu_titles_fr( $title ) {
+	$map = array(
+		'home'          => 'Accueil',
+		'shop'          => 'Boutique',
+		'store'         => 'Boutique',
+		'cart'          => 'Panier',
+		'checkout'      => 'Commande',
+		'my account'    => 'Mon compte',
+		'contact'       => 'Contact',
+		'contact us'    => 'Contact',
+		'about'         => 'À propos',
+		'about us'      => 'À propos',
+		'blog'          => 'Blog',
+		'wishlist'      => 'Favoris',
+		'screen'        => 'Écran',
+		'screens'       => 'Écrans',
+		'ecran'         => 'Écran',
+		'ecrans'        => 'Écrans',
+		'accessories'   => 'Accessoires',
+		'components'    => 'Composants',
+	);
+	$k = strtolower( trim( wp_strip_all_tags( $title ) ) );
+	return isset( $map[ $k ] ) ? $map[ $k ] : $title;
+}
+add_filter( 'nav_menu_item_title', 'techstore_menu_titles_fr', 5 );

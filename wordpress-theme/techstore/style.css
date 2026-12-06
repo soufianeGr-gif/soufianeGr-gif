@@ -3,7 +3,7 @@ Theme Name: Tech Store
 Theme URI: https://example.com/
 Author: Tech Store
 Description: Thème WooCommerce pour boutique informatique (laptops, PC gamer, composants, accessoires). Méga-menu des catégories, slider, vitrines de produits, sections par catégorie, bandeau promo avec compte à rebours, boutique en grille ou en liste, filtres, favoris, commande via WhatsApp, paiement à la livraison.
-Version: 2.0.2
+Version: 2.0.3
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -647,3 +647,20 @@ ul.products.as-list li.card:hover{box-shadow:inset 3px 0 0 var(--blue)}
 }
 
 .spec-short+.trust{border-bottom:0;border-top:1px solid var(--line);padding:14px 0 0;margin:14px 0 0}
+
+/* Blocs WooCommerce (panier vide, nouveautés) */
+.wp-block-woocommerce-empty-cart-block{text-align:center}
+.wp-block-woocommerce-empty-cart-block .wc-block-cart__empty-cart__title{font:700 22px var(--fh);margin:10px 0 18px}
+.wp-block-woocommerce-empty-cart-block>.wp-block-separator{display:none}
+.wp-block-woocommerce-empty-cart-block h2:not(.wc-block-cart__empty-cart__title){font:700 20px var(--fh);margin:26px 0 14px}
+.wc-block-grid__products{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin:0!important;padding:0;list-style:none}
+.wc-block-grid__product{position:relative;max-width:none!important;width:auto!important;flex:none!important;margin:0!important;padding:16px!important;background:#fff;border:1px solid var(--line)!important;border-radius:14px;text-align:left!important;display:flex;flex-direction:column;gap:8px}
+.wc-block-grid__product-image img{aspect-ratio:1;object-fit:contain;width:100%}
+.wc-block-grid__product-title{font:600 14px/1.45 inherit;color:var(--ink)!important;margin:0!important}
+.wc-block-grid__product-price{font:800 17px var(--fh);color:var(--ink);margin:0!important}
+.wc-block-grid__product-price del{font:400 12px inherit;color:var(--mut);margin-right:6px}
+.wc-block-grid__product-price ins{text-decoration:none}
+.wc-block-grid__product-onsale{position:absolute;top:14px;left:14px;z-index:2;background:var(--red)!important;color:#fff!important;border:0!important;border-radius:6px!important;font:700 11px inherit!important;padding:4px 8px!important;text-transform:uppercase}
+.wc-block-grid__product-add-to-cart{margin-top:auto!important}
+.wc-block-grid__product-add-to-cart .wp-block-button__link{display:flex!important;justify-content:center;width:100%;background:var(--blue)!important;color:#fff!important;border-radius:10px!important;font:600 14px inherit!important;padding:11px 14px!important}
+.wc-block-grid__product-add-to-cart.wp-block-button{width:100%;display:block}

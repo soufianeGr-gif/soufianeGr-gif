@@ -459,16 +459,96 @@ function techstore_stock_first_flag( $q ) {
 add_action( 'woocommerce_product_query', 'techstore_stock_first_flag' );
 
 /**
- * Ajoute l'ordre « en stock d'abord » à la requête SQL.
+ * Ajoute l'ordre « en stock d'abord » à la requête SQL et applique le tri
+ * choisi par le client (prix, nouveautés...). Priorité très tardive : certains
+ * plugins d'ordre personnalisé remplacent sinon tout le tri de la boutique.
  */
 function techstore_stock_first_clauses( $clauses, $query ) {
 	global $wpdb;
 	if ( is_admin() || ! $query->get( 'ts_stock_first' ) ) {
 		return $clauses;
 	}
-	$clauses['join']   .= " LEFT JOIN {$wpdb->wc_product_meta_lookup} ts_stock ON {$wpdb->posts}.ID = ts_stock.product_id ";
-	$order              = "CASE WHEN ts_stock.stock_status = 'outofstock' THEN 1 ELSE 0 END ASC";
-	$clauses['orderby'] = $clauses['orderby'] ? $order . ', ' . $clauses['orderby'] : $order;
+	$clauses['join'] .= " LEFT JOIN {$wpdb->wc_product_meta_lookup} ts_stock ON {$wpdb->posts}.ID = ts_stock.product_id ";
+	$order            = "CASE WHEN ts_stock.stock_status = 'outofstock' THEN 1 ELSE 0 END ASC";
+
+	$p   = $wpdb->posts;
+	$map = array(
+		'price'      => "ts_stock.min_price ASC, {$p}.ID ASC",
+		'price-desc' => "ts_stock.max_price DESC, {$p}.ID DESC",
+		'date'       => "{$p}.post_date DESC, {$p}.ID DESC",
+		'popularity' => "ts_stock.total_sales DESC, {$p}.ID DESC",
+		'rating'     => "ts_stock.average_rating DESC, ts_stock.rating_count DESC, {$p}.ID DESC",
+		'title'      => "{$p}.post_title ASC",
+	);
+	$sel = isset( $_GET['orderby'] ) ? wc_clean( wp_unslash( $_GET['orderby'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	if ( '' === $sel && $query->is_main_query() ) {
+		$sel = (string) apply_filters( 'woocommerce_default_catalog_orderby', get_option( 'woocommerce_default_catalog_orderby', 'menu_order' ) );
+	}
+	$sel = strtok( $sel, ' ' );
+	if ( $query->is_main_query() && isset( $map[ $sel ] ) ) {
+		$clauses['orderby'] = $order . ', ' . $map[ $sel ];
+	} else {
+		$clauses['orderby'] = $clauses['orderby'] ? $order . ', ' . $clauses['orderby'] : $order;
+	}
 	return $clauses;
 }
-add_filter( 'posts_clauses', 'techstore_stock_first_clauses', 20, 2 );
+add_filter( 'posts_clauses', 'techstore_stock_first_clauses', PHP_INT_MAX, 2 );
+
+/**
+ * Pages WooCommerce créées en anglais (Cart, Checkout, Shop...) :
+ * titre affiché en français, sans modifier la page enregistrée.
+ */
+function techstore_wc_page_title_fr( $title, $id = 0 ) {
+	static $pages = null;
+	if ( null === $pages ) {
+		$pages = array(
+			(int) wc_get_page_id( 'cart' )      => array( 'cart', 'Panier' ),
+			(int) wc_get_page_id( 'checkout' )  => array( 'checkout', 'Commande' ),
+			(int) wc_get_page_id( 'shop' )      => array( 'shop', 'Boutique' ),
+			(int) wc_get_page_id( 'myaccount' ) => array( 'my account', 'Mon compte' ),
+		);
+	}
+	$id = (int) $id;
+	if ( $id > 0 && isset( $pages[ $id ] ) && strtolower( trim( $title ) ) === $pages[ $id ][0] ) {
+		return $pages[ $id ][1];
+	}
+	return $title;
+}
+add_filter( 'the_title', 'techstore_wc_page_title_fr', 10, 2 );
+add_filter( 'woocommerce_page_title', function ( $t ) {
+	return is_shop() ? techstore_wc_page_title_fr( $t, wc_get_page_id( 'shop' ) ) : $t;
+} );
+add_filter( 'document_title_parts', function ( $parts ) {
+	if ( isset( $parts['title'] ) && ( is_page() || ( function_exists( 'is_shop' ) && is_shop() ) ) ) {
+		$id             = is_shop() ? wc_get_page_id( 'shop' ) : get_queried_object_id();
+		$parts['title'] = techstore_wc_page_title_fr( $parts['title'], $id );
+	}
+	return $parts;
+} );
+
+/**
+ * Blocs WooCommerce (panier vide, commande...) enregistrés en anglais :
+ * textes affichés en français.
+ */
+function techstore_blocks_fr( $html, $block ) {
+	if ( empty( $block['blockName'] ) || 0 !== strpos( $block['blockName'], 'woocommerce/' ) ) {
+		return $html;
+	}
+	static $map = array(
+		'Your cart is currently empty!' => 'Votre panier est vide !',
+		'Your cart is currently empty'  => 'Votre panier est vide',
+		'New in store'                  => 'Nouveautés',
+		'Browse store'                  => 'Voir la boutique',
+		'Return to shop'                => 'Retour à la boutique',
+		'You may be interested in…'     => 'Vous aimerez aussi…',
+		'You may be interested in&hellip;' => 'Vous aimerez aussi…',
+		'>Sale<'                        => '>Promo<',
+		'Product on sale'               => 'Produit en promotion',
+		'>Add to cart<'                 => '>Ajouter au panier<',
+		'Proceed to Checkout'           => 'Passer la commande',
+		'Proceed to checkout'           => 'Passer la commande',
+		'Cart totals'                   => 'Total du panier',
+	);
+	return strtr( $html, $map );
+}
+add_filter( 'render_block', 'techstore_blocks_fr', 10, 2 );

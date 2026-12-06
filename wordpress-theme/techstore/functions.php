@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TECHSTORE_VERSION', '2.0.2' );
+define( 'TECHSTORE_VERSION', '2.0.3' );
 define( 'TECHSTORE_DIR', get_template_directory() );
 define( 'TECHSTORE_URI', get_template_directory_uri() );
 
