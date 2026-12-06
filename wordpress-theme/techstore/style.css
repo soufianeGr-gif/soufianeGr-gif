@@ -3,7 +3,7 @@ Theme Name: Tech Store
 Theme URI: https://example.com/
 Author: Tech Store
 Description: Thème WooCommerce pour boutique informatique (laptops, PC gamer, composants, accessoires). Méga-menu des catégories, slider, vitrines de produits, sections par catégorie, bandeau promo avec compte à rebours, boutique en grille ou en liste, filtres, favoris, commande via WhatsApp, paiement à la livraison.
-Version: 2.0.1
+Version: 2.0.2
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -423,7 +423,7 @@ ul.products.as-list li.card:hover{box-shadow:inset 3px 0 0 var(--blue)}
 .single-wrap div.product:not(:has(.ts-specs)){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .single-wrap div.product>*{grid-column:1/-1}
 .single-wrap div.product>.woocommerce-product-gallery,.single-wrap div.product>.ts-specs,.single-wrap div.product>.summary{grid-column:auto;width:100%!important;float:none!important;margin:0!important;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
-.single-wrap div.product>.woocommerce-product-gallery{position:sticky!important;top:20px}
+.single-wrap div.product>.woocommerce-product-gallery{position:relative!important;top:auto!important}
 .admin-bar .single-wrap div.product>.woocommerce-product-gallery{top:52px}
 .single-wrap div.product>span.onsale{position:absolute;top:22px;left:22px;z-index:3}
 .woocommerce div.product div.images img{border-radius:10px}
@@ -613,7 +613,7 @@ ul.products.as-list li.card:hover{box-shadow:inset 3px 0 0 var(--blue)}
 	.services-band{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 	.services-band .sv{border:0;padding:0 14px}
 	.single-wrap div.product,.single-wrap div.product:not(:has(.ts-specs)){grid-template-columns:minmax(0,1fr)}
-	.single-wrap div.product>.woocommerce-product-gallery{position:static!important}
+	.single-wrap div.product>.woocommerce-product-gallery{position:relative!important}
 	.foot-grid{grid-template-columns:1fr 1fr}
 	.woocommerce .woocommerce-ordering{float:none}
 	.woocommerce .woocommerce-ordering select{width:100%}
