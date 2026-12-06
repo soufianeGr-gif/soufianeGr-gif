@@ -27,7 +27,6 @@ $has_wc = class_exists( 'WooCommerce' );
 			<?php endif; ?>
 			<?php if ( $has_wc ) : ?>
 				<a href="<?php echo esc_url( techstore_wishlist_url() ); ?>"><?php echo techstore_icon( 'heart' ); // phpcs:ignore ?><?php esc_html_e( 'Favoris', 'techstore' ); ?></a>
-				<a href="<?php echo esc_url( wc_get_page_permalink( 'myaccount' ) ); ?>"><?php echo techstore_icon( 'user' ); // phpcs:ignore ?><?php esc_html_e( 'Mon compte', 'techstore' ); ?></a>
 			<?php endif; ?>
 		</div>
 	</div>

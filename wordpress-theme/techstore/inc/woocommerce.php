@@ -326,9 +326,17 @@ function techstore_single_specs() {
 	if ( ! $specs && ! $short ) {
 		return;
 	}
+	// Nettoie la description courte (paragraphes vides ajoutés par l'éditeur).
+	$short = preg_replace( '#<p>(\s|&nbsp;|\xC2\xA0)*</p>#u', '', (string) $short );
+	$own_h = (bool) preg_match( '#<h[1-6][^>]*>#i', $short );
 	echo '<div class="ts-specs">';
-	echo '<h2>' . esc_html__( 'Caractéristiques principales', 'techstore' ) . '</h2>';
-	echo '<ul class="trust"><li>' . techstore_icon( 'shield' ) . esc_html__( 'Produit vérifié par nos techniciens', 'techstore' ) . '</li><li>' . techstore_icon( 'chat' ) . esc_html__( 'Conseil et support WhatsApp', 'techstore' ) . '</li></ul>'; // phpcs:ignore
+	if ( $specs || ! $own_h ) {
+		echo '<h2>' . esc_html__( 'Caractéristiques principales', 'techstore' ) . '</h2>';
+	}
+	$trust = '<ul class="trust"><li>' . techstore_icon( 'shield' ) . esc_html__( 'Produit vérifié par nos techniciens', 'techstore' ) . '</li><li>' . techstore_icon( 'chat' ) . esc_html__( 'Conseil et support WhatsApp', 'techstore' ) . '</li></ul>';
+	if ( ! $own_h || $specs ) {
+		echo $trust; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
 	if ( $specs ) {
 		echo '<table class="spec-t">';
 		foreach ( array_slice( $specs, 0, 8 ) as $sp ) {
@@ -337,7 +345,10 @@ function techstore_single_specs() {
 		echo '</table>';
 		echo '<a class="btn line block" href="#tab-description" data-goto-tabs>' . esc_html__( 'Voir tous les détails', 'techstore' ) . '</a>';
 	} else {
-		echo '<div class="spec-short">' . wp_kses_post( wpautop( $short ) ) . '</div>';
+		echo '<div class="spec-short">' . wp_kses_post( false !== stripos( $short, '<table' ) ? $short : wpautop( $short ) ) . '</div>';
+		if ( $own_h ) {
+			echo $trust; // phpcs:ignore WordPress.Security.EscapeOutput
+		}
 	}
 	echo '</div>';
 }

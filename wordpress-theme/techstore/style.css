@@ -3,7 +3,7 @@ Theme Name: Tech Store
 Theme URI: https://example.com/
 Author: Tech Store
 Description: Thème WooCommerce pour boutique informatique (laptops, PC gamer, composants, accessoires). Méga-menu des catégories, slider, vitrines de produits, sections par catégorie, bandeau promo avec compte à rebours, boutique en grille ou en liste, filtres, favoris, commande via WhatsApp, paiement à la livraison.
-Version: 2.0.0
+Version: 2.0.1
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -423,7 +423,7 @@ ul.products.as-list li.card:hover{box-shadow:inset 3px 0 0 var(--blue)}
 .single-wrap div.product:not(:has(.ts-specs)){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .single-wrap div.product>*{grid-column:1/-1}
 .single-wrap div.product>.woocommerce-product-gallery,.single-wrap div.product>.ts-specs,.single-wrap div.product>.summary{grid-column:auto;width:100%!important;float:none!important;margin:0!important;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
-.single-wrap div.product>.woocommerce-product-gallery{position:sticky;top:20px}
+.single-wrap div.product>.woocommerce-product-gallery{position:sticky!important;top:20px}
 .admin-bar .single-wrap div.product>.woocommerce-product-gallery{top:52px}
 .single-wrap div.product>span.onsale{position:absolute;top:22px;left:22px;z-index:3}
 .woocommerce div.product div.images img{border-radius:10px}
@@ -434,12 +434,18 @@ ul.products.as-list li.card:hover{box-shadow:inset 3px 0 0 var(--blue)}
 .trust{list-style:none;padding:0 0 14px;margin:0 0 6px;border-bottom:1px solid var(--line);display:grid;gap:8px;font-size:13px;color:var(--ink2)}
 .trust li{display:flex;gap:10px;align-items:center}
 .trust .ico{width:18px;height:18px;color:var(--blue)}
-.spec-t{width:100%;border-collapse:collapse;margin-bottom:16px}
-.spec-t th,.spec-t td{padding:14px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
-.spec-t th{display:flex;gap:10px;align-items:center;font-weight:500;color:var(--mut);text-transform:uppercase;width:auto}
-.spec-t th .ico{width:18px;height:18px;color:var(--ink2)}
-.spec-t td{font-weight:600}
-.spec-short{color:var(--ink2)}
+.spec-t{width:100%;border-collapse:collapse;margin-bottom:16px;border:1px solid #dfe3ea;background:#fff}
+.spec-t th,.spec-t td{padding:13px 16px;border:1px solid #dfe3ea;text-align:left;vertical-align:top;font-size:15px;line-height:1.5}
+.spec-t th{font-weight:700;color:var(--ink);background:var(--soft);width:38%}
+.spec-t th .ico{display:none}
+.spec-t td{font-weight:400}
+.spec-short{color:var(--ink)}
+.spec-short h1,.spec-short h2,.spec-short h3,.spec-short h4{font:700 20px var(--fh);margin:4px 0 14px;color:var(--ink)}
+.spec-short p{margin:0 0 10px}
+.spec-short table,.woocommerce-Tabs-panel table:not(.shop_attributes){width:100%;border-collapse:collapse;border:1px solid #dfe3ea;margin:0 0 6px;font-size:15px;background:#fff}
+.spec-short td,.spec-short th,.woocommerce-Tabs-panel table:not(.shop_attributes) td,.woocommerce-Tabs-panel table:not(.shop_attributes) th{border:1px solid #dfe3ea;padding:13px 16px;text-align:left;vertical-align:top;line-height:1.5}
+.spec-short tr>:first-child,.woocommerce-Tabs-panel table:not(.shop_attributes) tr>:first-child{background:var(--soft);font-weight:700;width:38%;color:var(--ink)}
+.spec-short td strong,.spec-short td b{font-weight:700}
 .buy-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
 .stock-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;font-weight:700;font-size:14px;background:#e8f7ee;color:var(--green)}
 .stock-pill .ico{width:18px;height:18px}
@@ -537,7 +543,10 @@ ul.products.as-list li.card:hover{box-shadow:inset 3px 0 0 var(--blue)}
 /* ---------- Responsive ---------- */
 @media(max-width:1240px){
 	.single-wrap div.product{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-	.single-wrap div.product>.ts-specs{grid-column:1/-1;order:5}
+	.single-wrap div.product>*{order:6}
+	.single-wrap div.product>.woocommerce-product-gallery{order:1}
+	.single-wrap div.product>.summary{order:2}
+	.single-wrap div.product>.ts-specs{grid-column:1/-1;order:3}
 	.services-band{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}
 	.services-band .sv:nth-child(3){border:0}
 	.cat-tiles .rail-track,.brand-logos{grid-auto-columns:calc((100% - 3 * 18px) / 4)!important}
@@ -604,7 +613,7 @@ ul.products.as-list li.card:hover{box-shadow:inset 3px 0 0 var(--blue)}
 	.services-band{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 	.services-band .sv{border:0;padding:0 14px}
 	.single-wrap div.product,.single-wrap div.product:not(:has(.ts-specs)){grid-template-columns:minmax(0,1fr)}
-	.single-wrap div.product>.woocommerce-product-gallery{position:static}
+	.single-wrap div.product>.woocommerce-product-gallery{position:static!important}
 	.foot-grid{grid-template-columns:1fr 1fr}
 	.woocommerce .woocommerce-ordering{float:none}
 	.woocommerce .woocommerce-ordering select{width:100%}
@@ -636,3 +645,5 @@ ul.products.as-list li.card:hover{box-shadow:inset 3px 0 0 var(--blue)}
 	.cat-tile b{font-size:14px;padding:12px 6px 2px;overflow-wrap:anywhere}
 	.ct-img{padding:12px}
 }
+
+.spec-short+.trust{border-bottom:0;border-top:1px solid var(--line);padding:14px 0 0;margin:14px 0 0}
