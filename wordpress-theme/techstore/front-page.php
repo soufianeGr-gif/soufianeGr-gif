@@ -137,10 +137,70 @@ for ( $n = 1; $n <= 3; $n++ ) {
 	<?php endif; ?>
 
 	<?php
-	$new_items  = wc_get_products( array( 'limit' => 10, 'status' => 'publish', 'orderby' => 'date', 'order' => 'DESC', 'stock_status' => 'instock' ) );
-	$best_items = wc_get_products( array( 'limit' => 10, 'status' => 'publish', 'orderby' => 'popularity', 'stock_status' => 'instock' ) );
+	// Vitrines : chaque section montre des produits différents.
+	$new_items = techstore_home_products( array( 'order' => 'date' ) );
+	$shown     = array_map( function ( $p ) { return $p->get_id(); }, $new_items );
+	$second    = null;
+
+	$best = techstore_home_products( array( 'order' => 'sales', 'min_sales' => 1, 'exclude' => $shown ) );
+	if ( count( $best ) >= 4 ) {
+		$second = array(
+			'tag'   => __( 'Top ventes', 'techstore' ),
+			'title' => __( 'Meilleures ventes', 'techstore' ),
+			'text'  => __( 'Les produits préférés de nos clients.', 'techstore' ),
+			'link'  => add_query_arg( 'orderby', 'popularity', $shop_url ),
+			'items' => $best,
+		);
+	}
+	if ( ! $second ) {
+		$feat = techstore_home_products( array( 'featured' => true, 'exclude' => $shown ) );
+		if ( count( $feat ) >= 4 ) {
+			$second = array(
+				'tag'   => __( 'Sélection', 'techstore' ),
+				'title' => __( 'Coups de cœur', 'techstore' ),
+				'text'  => __( 'Nos produits recommandés du moment.', 'techstore' ),
+				'link'  => $shop_url,
+				'items' => $feat,
+			);
+		}
+	}
+	if ( ! $second ) {
+		// Catégorie principale la moins présente dans les nouveautés.
+		$best_cat = null;
+		$best_n   = PHP_INT_MAX;
+		foreach ( $top_cats as $c ) {
+			$items = techstore_home_products( array( 'cat' => $c->term_id, 'exclude' => $shown ) );
+			if ( count( $items ) < 4 ) {
+				continue;
+			}
+			$in_new = 0;
+			foreach ( $new_items as $np ) {
+				$in_new += has_term( $c->term_id, 'product_cat', $np->get_id() ) || array_intersect( $np->get_category_ids(), (array) get_term_children( $c->term_id, 'product_cat' ) ) ? 1 : 0;
+			}
+			if ( $in_new < $best_n ) {
+				$best_n   = $in_new;
+				$best_cat = array( $c, $items );
+			}
+		}
+		if ( $best_cat ) {
+			$second = array(
+				'tag'   => __( 'Sélection', 'techstore' ),
+				'title' => $best_cat[0]->name,
+				'text'  => $best_cat[0]->description ? wp_trim_words( $best_cat[0]->description, 14 ) : sprintf( __( 'Notre sélection %s, disponible en stock.', 'techstore' ), mb_strtolower( $best_cat[0]->name ) ),
+				'link'  => get_term_link( $best_cat[0] ),
+				'items' => $best_cat[1],
+			);
+		}
+	}
+	if ( $second ) {
+		$shown = array_merge( $shown, array_map( function ( $p ) { return $p->get_id(); }, $second['items'] ) );
+	}
+
 	$sale_ids   = wc_get_product_ids_on_sale();
-	$sale_items = $sale_ids ? wc_get_products( array( 'limit' => 10, 'status' => 'publish', 'include' => array_slice( $sale_ids, 0, 60 ), 'stock_status' => 'instock', 'orderby' => 'date', 'order' => 'DESC' ) ) : array();
+	$sale_items = $sale_ids ? techstore_home_products( array( 'ids' => $sale_ids, 'exclude' => $shown ) ) : array();
+	if ( count( $sale_items ) < 4 && $sale_ids ) {
+		$sale_items = techstore_home_products( array( 'ids' => $sale_ids, 'exclude' => array_slice( $shown, 0, count( $new_items ) ) ) );
+	}
 
 	$showcase( array(
 		'tag'      => __( 'Nouveau', 'techstore' ),
@@ -152,16 +212,18 @@ for ( $n = 1; $n <= 3; $n++ ) {
 		'products' => $new_items,
 		'dark'     => false,
 	) );
-	$showcase( array(
-		'tag'      => __( 'Top ventes', 'techstore' ),
-		'title'    => __( 'Meilleures ventes', 'techstore' ),
-		'text'     => __( 'Les produits préférés de nos clients.', 'techstore' ),
-		'image'    => techstore_slide_url( 1 ),
-		'link'     => add_query_arg( 'orderby', 'popularity', $shop_url ),
-		'btn'      => __( 'Voir tout', 'techstore' ),
-		'products' => $best_items,
-		'dark'     => false,
-	) );
+	if ( $second ) {
+		$showcase( array(
+			'tag'      => $second['tag'],
+			'title'    => $second['title'],
+			'text'     => $second['text'],
+			'image'    => techstore_slide_url( 1 ),
+			'link'     => $second['link'],
+			'btn'      => __( 'Voir tout', 'techstore' ),
+			'products' => $second['items'],
+			'dark'     => false,
+		) );
+	}
 
 	// Sections sombres par catégorie (onglets = sous-catégories).
 	$dark = array();
@@ -179,7 +241,7 @@ for ( $n = 1; $n <= 3; $n++ ) {
 		list( $cat, $kids ) = $d;
 		$panels = array();
 		foreach ( $kids as $k ) {
-			$items = wc_get_products( array( 'limit' => 10, 'status' => 'publish', 'category' => array( $k->slug ), 'orderby' => 'date', 'order' => 'DESC' ) );
+			$items = techstore_home_products( array( 'cat' => $k->term_id, 'instock' => false ) );
 			if ( $items ) {
 				$panels[] = array( $k, $items );
 			}

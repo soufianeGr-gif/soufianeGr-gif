@@ -552,3 +552,61 @@ function techstore_blocks_fr( $html, $block ) {
 	return strtr( $html, $map );
 }
 add_filter( 'render_block', 'techstore_blocks_fr', 10, 2 );
+
+/**
+ * Produits de l'accueil, lus directement en base : le tri ne peut pas être
+ * remplacé par un plugin d'ordre personnalisé (sinon toutes les vitrines
+ * affichent les mêmes produits).
+ *
+ * @param array $o cat (term_id), ids (liste autorisée), exclude, order (date|sales), min_sales, featured, instock, limit.
+ * @return WC_Product[]
+ */
+function techstore_home_products( $o ) {
+	global $wpdb;
+	$o     = wp_parse_args( $o, array( 'cat' => 0, 'ids' => null, 'exclude' => array(), 'order' => 'date', 'min_sales' => 0, 'featured' => false, 'instock' => true, 'limit' => 10 ) );
+	$where = "p.post_type = 'product' AND p.post_status = 'publish'";
+	if ( is_array( $o['ids'] ) ) {
+		$ids = array_filter( array_map( 'absint', $o['ids'] ) );
+		if ( ! $ids ) {
+			return array();
+		}
+		$where .= ' AND p.ID IN (' . implode( ',', $ids ) . ')';
+	}
+	$ex = array_filter( array_map( 'absint', (array) $o['exclude'] ) );
+	if ( $ex ) {
+		$where .= ' AND p.ID NOT IN (' . implode( ',', $ex ) . ')';
+	}
+	if ( $o['cat'] ) {
+		$terms = array_merge( array( (int) $o['cat'] ), array_map( 'intval', (array) get_term_children( (int) $o['cat'], 'product_cat' ) ) );
+		$tt    = $wpdb->get_col( "SELECT term_taxonomy_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = 'product_cat' AND term_id IN (" . implode( ',', $terms ) . ')' ); // phpcs:ignore
+		if ( ! $tt ) {
+			return array();
+		}
+		$where .= " AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr WHERE tr.object_id = p.ID AND tr.term_taxonomy_id IN (" . implode( ',', array_map( 'intval', $tt ) ) . '))';
+	}
+	$vis = array();
+	foreach ( array( 'exclude-from-catalog', 'featured' ) as $slug ) {
+		$t            = get_term_by( 'slug', $slug, 'product_visibility' );
+		$vis[ $slug ] = $t ? (int) $t->term_taxonomy_id : 0;
+	}
+	if ( $vis['exclude-from-catalog'] ) {
+		$where .= " AND p.ID NOT IN (SELECT object_id FROM {$wpdb->term_relationships} WHERE term_taxonomy_id = {$vis['exclude-from-catalog']})";
+	}
+	if ( $o['featured'] ) {
+		if ( ! $vis['featured'] ) {
+			return array();
+		}
+		$where .= " AND p.ID IN (SELECT object_id FROM {$wpdb->term_relationships} WHERE term_taxonomy_id = {$vis['featured']})";
+	}
+	if ( $o['instock'] ) {
+		$where .= " AND l.stock_status <> 'outofstock'";
+	}
+	if ( $o['min_sales'] ) {
+		$where .= ' AND l.total_sales >= ' . (int) $o['min_sales'];
+	}
+	$order = "CASE WHEN l.stock_status = 'outofstock' THEN 1 ELSE 0 END ASC, ";
+	$order .= 'sales' === $o['order'] ? 'l.total_sales DESC, p.post_date DESC' : 'p.post_date DESC, p.ID DESC';
+	$sql = "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->wc_product_meta_lookup} l ON l.product_id = p.ID WHERE {$where} ORDER BY {$order} LIMIT " . (int) $o['limit'];
+	$ids = $wpdb->get_col( $sql ); // phpcs:ignore WordPress.DB
+	return array_values( array_filter( array_map( 'wc_get_product', $ids ) ) );
+}
