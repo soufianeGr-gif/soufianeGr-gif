@@ -29,6 +29,8 @@ function techstore_defaults() {
 		'ts_sale_end'      => '',
 		'ts_sale_link'     => '',
 		'ts_dark_cats'     => '',
+		'ts_sc1_cat'       => 'laptop-gaming',
+		'ts_sc2_cat'       => 'laptop-pro',
 		'ts_show_wa_btn'   => true,
 		'ts_page_content'  => false,
 
@@ -139,6 +141,17 @@ function techstore_customize( $wp_customize ) {
 	foreach ( $sale as $id => $f ) {
 		$wp_customize->add_setting( $id, array( 'default' => $d[ $id ], 'sanitize_callback' => 'url' === $f[1] ? 'esc_url_raw' : 'sanitize_text_field' ) );
 		$wp_customize->add_control( $id, array( 'label' => $f[0], 'section' => 'ts_home', 'type' => $f[1] ) );
+	}
+	$cat_choices = array( '' => __( '— Automatique —', 'techstore' ) );
+	$all_cats    = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
+	if ( ! is_wp_error( $all_cats ) ) {
+		foreach ( $all_cats as $ct ) {
+			$cat_choices[ $ct->slug ] = $ct->name;
+		}
+	}
+	foreach ( array( 'ts_sc1_cat' => __( 'Vitrine 1 : catégorie', 'techstore' ), 'ts_sc2_cat' => __( 'Vitrine 2 : catégorie', 'techstore' ) ) as $id => $lbl ) {
+		$wp_customize->add_setting( $id, array( 'default' => $d[ $id ], 'sanitize_callback' => 'sanitize_title' ) );
+		$wp_customize->add_control( $id, array( 'label' => $lbl, 'section' => 'ts_home', 'type' => 'select', 'choices' => $cat_choices ) );
 	}
 	$wp_customize->add_setting( 'ts_dark_cats', array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ) );
 	$wp_customize->add_control( 'ts_dark_cats', array(

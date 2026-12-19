@@ -137,90 +137,76 @@ for ( $n = 1; $n <= 3; $n++ ) {
 	<?php endif; ?>
 
 	<?php
-	// Vitrines : chaque section montre des produits différents.
-	$new_items = techstore_home_products( array( 'order' => 'date' ) );
-	$shown     = array_map( function ( $p ) { return $p->get_id(); }, $new_items );
-	$second    = null;
-
-	$best = techstore_home_products( array( 'order' => 'sales', 'min_sales' => 1, 'exclude' => $shown ) );
-	if ( count( $best ) >= 4 ) {
-		$second = array(
-			'tag'   => __( 'Top ventes', 'techstore' ),
-			'title' => __( 'Meilleures ventes', 'techstore' ),
-			'text'  => __( 'Les produits préférés de nos clients.', 'techstore' ),
-			'link'  => add_query_arg( 'orderby', 'popularity', $shop_url ),
-			'items' => $best,
+	// Vitrines 1 et 2 : une catégorie chacune (Customizer), sinon nouveautés / sélection.
+	$cases = array();
+	$shown = array();
+	foreach ( array( 1, 2 ) as $n ) {
+		$slug = (string) techstore_opt( "ts_sc{$n}_cat" );
+		$term = $slug ? get_term_by( 'slug', $slug, 'product_cat' ) : false;
+		if ( ! $term ) {
+			continue;
+		}
+		$items = techstore_home_products( array( 'cat' => $term->term_id, 'exclude' => $shown ) );
+		if ( ! $items ) {
+			continue;
+		}
+		$cases[ $n ] = array(
+			'tag'   => 1 === $n ? __( 'Gaming', 'techstore' ) : __( 'Sélection', 'techstore' ),
+			'title' => $term->name,
+			'text'  => $term->description ? wp_trim_words( $term->description, 14 ) : sprintf( __( 'Notre sélection %s, disponible en stock et livrée partout au Maroc.', 'techstore' ), mb_strtolower( $term->name ) ),
+			'link'  => get_term_link( $term ),
+			'items' => $items,
 		);
+		if ( false !== stripos( $term->slug . ' ' . $term->name, 'pro' ) ) {
+			$cases[ $n ]['tag'] = __( 'Professionnel', 'techstore' );
+		} elseif ( false === stripos( $term->slug . ' ' . $term->name, 'gam' ) ) {
+			$cases[ $n ]['tag'] = __( 'Sélection', 'techstore' );
+		}
+		$shown = array_merge( $shown, array_map( function ( $p ) { return $p->get_id(); }, $items ) );
 	}
-	if ( ! $second ) {
-		$feat = techstore_home_products( array( 'featured' => true, 'exclude' => $shown ) );
-		if ( count( $feat ) >= 4 ) {
-			$second = array(
-				'tag'   => __( 'Sélection', 'techstore' ),
-				'title' => __( 'Coups de cœur', 'techstore' ),
-				'text'  => __( 'Nos produits recommandés du moment.', 'techstore' ),
-				'link'  => $shop_url,
-				'items' => $feat,
+	if ( empty( $cases[1] ) ) {
+		$new_items = techstore_home_products( array( 'order' => 'date', 'exclude' => $shown ) );
+		if ( $new_items ) {
+			$cases[1] = array(
+				'tag'   => __( 'Nouveau', 'techstore' ),
+				'title' => __( 'Nouveautés', 'techstore' ),
+				'text'  => __( 'Les dernières sorties gaming et high-tech à ne pas manquer.', 'techstore' ),
+				'link'  => add_query_arg( 'orderby', 'date', $shop_url ),
+				'items' => $new_items,
 			);
+			$shown = array_merge( $shown, array_map( function ( $p ) { return $p->get_id(); }, $new_items ) );
 		}
 	}
-	if ( ! $second ) {
-		// Catégorie principale la moins présente dans les nouveautés.
-		$best_cat = null;
-		$best_n   = PHP_INT_MAX;
-		foreach ( $top_cats as $c ) {
-			$items = techstore_home_products( array( 'cat' => $c->term_id, 'exclude' => $shown ) );
-			if ( count( $items ) < 4 ) {
-				continue;
-			}
-			$in_new = 0;
-			foreach ( $new_items as $np ) {
-				$in_new += has_term( $c->term_id, 'product_cat', $np->get_id() ) || array_intersect( $np->get_category_ids(), (array) get_term_children( $c->term_id, 'product_cat' ) ) ? 1 : 0;
-			}
-			if ( $in_new < $best_n ) {
-				$best_n   = $in_new;
-				$best_cat = array( $c, $items );
-			}
-		}
-		if ( $best_cat ) {
-			$second = array(
-				'tag'   => __( 'Sélection', 'techstore' ),
-				'title' => $best_cat[0]->name,
-				'text'  => $best_cat[0]->description ? wp_trim_words( $best_cat[0]->description, 14 ) : sprintf( __( 'Notre sélection %s, disponible en stock.', 'techstore' ), mb_strtolower( $best_cat[0]->name ) ),
-				'link'  => get_term_link( $best_cat[0] ),
-				'items' => $best_cat[1],
+	if ( empty( $cases[2] ) ) {
+		$best = techstore_home_products( array( 'order' => 'sales', 'min_sales' => 1, 'exclude' => $shown ) );
+		if ( count( $best ) >= 4 ) {
+			$cases[2] = array(
+				'tag'   => __( 'Top ventes', 'techstore' ),
+				'title' => __( 'Meilleures ventes', 'techstore' ),
+				'text'  => __( 'Les produits préférés de nos clients.', 'techstore' ),
+				'link'  => add_query_arg( 'orderby', 'popularity', $shop_url ),
+				'items' => $best,
 			);
+			$shown = array_merge( $shown, array_map( function ( $p ) { return $p->get_id(); }, $best ) );
 		}
 	}
-	if ( $second ) {
-		$shown = array_merge( $shown, array_map( function ( $p ) { return $p->get_id(); }, $second['items'] ) );
-	}
+	ksort( $cases );
 
 	$sale_ids   = wc_get_product_ids_on_sale();
 	$sale_items = $sale_ids ? techstore_home_products( array( 'ids' => $sale_ids, 'exclude' => $shown ) ) : array();
 	if ( count( $sale_items ) < 4 && $sale_ids ) {
-		$sale_items = techstore_home_products( array( 'ids' => $sale_ids, 'exclude' => array_slice( $shown, 0, count( $new_items ) ) ) );
+		$sale_items = techstore_home_products( array( 'ids' => $sale_ids ) );
 	}
 
-	$showcase( array(
-		'tag'      => __( 'Nouveau', 'techstore' ),
-		'title'    => __( 'Nouveautés', 'techstore' ),
-		'text'     => __( 'Les dernières sorties gaming et high-tech à ne pas manquer.', 'techstore' ),
-		'image'    => techstore_slide_url( 2 ),
-		'link'     => add_query_arg( 'orderby', 'date', $shop_url ),
-		'btn'      => __( 'Voir tout', 'techstore' ),
-		'products' => $new_items,
-		'dark'     => false,
-	) );
-	if ( $second ) {
+	foreach ( $cases as $n => $cs ) {
 		$showcase( array(
-			'tag'      => $second['tag'],
-			'title'    => $second['title'],
-			'text'     => $second['text'],
-			'image'    => techstore_slide_url( 1 ),
-			'link'     => $second['link'],
+			'tag'      => $cs['tag'],
+			'title'    => $cs['title'],
+			'text'     => $cs['text'],
+			'image'    => techstore_slide_url( 1 === $n ? 2 : 1 ),
+			'link'     => $cs['link'],
 			'btn'      => __( 'Voir tout', 'techstore' ),
-			'products' => $second['items'],
+			'products' => $cs['items'],
 			'dark'     => false,
 		) );
 	}
