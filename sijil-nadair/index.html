@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل النظائر المخاطب عليها — قسم التوثيق</title>
+<style>
+  :root{--ink:#1d2a33;--muted:#5d6b75;--line:#d5dbe0;--bg:#f5f6f4;--card:#fff;--accent:#1f5f4a;--accent2:#e8f1ed;--warn:#a5520b;--warnbg:#fdf1e4;--bad:#9b1c1c}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI","Noto Naskh Arabic","Traditional Arabic",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+  header.app{background:var(--accent);color:#fff;padding:14px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  header.app h1{margin:0;font-size:20px}
+  header.app .sub{opacity:.85;font-size:13px}
+  nav.tabs{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+  nav.tabs button{border:1px solid var(--line);border-bottom:none;background:#e9ecea;padding:8px 16px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit}
+  nav.tabs button.on{background:var(--card);font-weight:700;color:var(--accent)}
+  main{padding:0 22px 40px}
+  section.panel{background:var(--card);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:18px;display:none}
+  section.panel.on{display:block}
+  fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 14px;padding:10px 14px 14px}
+  legend{font-weight:700;color:var(--accent);padding:0 6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px}
+  .grid .wide{grid-column:1/-1}
+  label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:3px}
+  label b{color:var(--ink);font-weight:600}
+  input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #c2cbd1;border-radius:6px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #8fc0ad;border-color:var(--accent)}
+  textarea{min-height:56px;resize:vertical}
+  .hint{font-size:12px;color:var(--muted)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  button.b{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer}
+  button.b.ghost{background:#fff;color:var(--accent)}
+  button.b.danger{background:#fff;color:var(--bad);border-color:var(--bad)}
+  button.b:disabled{opacity:.5;cursor:default}
+  .alert{background:var(--warnbg);border:1px solid #efc89a;color:var(--warn);padding:10px 14px;border-radius:8px;margin-bottom:12px}
+  .ok{background:var(--accent2);border:1px solid #b9d6ca;color:var(--accent);padding:8px 12px;border-radius:8px;margin:8px 0}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+  .filters label{min-width:150px}
+  table.list{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.list th,table.list td{border:1px solid var(--line);padding:6px 7px;vertical-align:top;text-align:right}
+  table.list th{background:#eef2f0;position:sticky;top:0}
+  table.list tr:hover td{background:#fafcfb}
+  .tag{display:inline-block;padding:1px 8px;border-radius:10px;background:#eef2f0;font-size:12px}
+  .tag.w{background:var(--warnbg);color:var(--warn)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .stat{border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:120px}
+  .stat .n{font-size:22px;font-weight:700;color:var(--accent)}
+  .scroll{overflow:auto;max-height:65vh}
+  a.lnk{color:var(--accent);cursor:pointer;text-decoration:underline;margin-left:8px}
+  /* ---------- طباعة ---------- */
+  #printArea{display:none}
+  @media print{
+    @page{size:A4 landscape;margin:10mm}
+    body{background:#fff;font-size:10.5pt}
+    header.app,nav.tabs,main{display:none!important}
+    #printArea{display:block}
+    .ph{text-align:center;margin-bottom:6px}
+    .ph .row{display:flex;justify-content:space-between;font-size:10pt}
+    .ph h2{margin:4px 0;font-size:15pt}
+    table.pr{width:100%;border-collapse:collapse;font-size:9pt}
+    table.pr th,table.pr td{border:1px solid #000;padding:3px 4px;vertical-align:top;text-align:right}
+    table.pr th{background:#e6e6e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    table.pr thead{display:table-header-group}
+    table.pr tr{page-break-inside:avoid}
+    .sig{display:flex;justify-content:space-around;margin-top:18px;font-size:10.5pt}
+    .card{border:1px solid #000;padding:10px 14px;page-break-after:always}
+    .card table{width:100%;border-collapse:collapse}
+    .card td{border:1px solid #000;padding:4px 6px}
+    .card td.k{width:30%;background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:700}
+  }
+</style>
+</head>
+<body>
+<header class="app">
+  <div>
+    <h1>سجل النظائر المخاطب عليها</h1>
+    <div class="sub" id="hdrSub">قسم قضاء الأسرة — التوثيق · المادة 79 من القانون 051.26 والدورية المشتركة 3س2-26/5</div>
+  </div>
+  <div class="sub" id="hdrCount"></div>
+</header>
+
+<nav class="tabs">
+  <button data-t="entry" class="on">إدخال نظير</button>
+  <button data-t="list">السجل والبحث</button>
+  <button data-t="print">الطباعة</button>
+  <button data-t="data">الإعدادات والنسخ الاحتياطي</button>
+</nav>
+
+<main>
+<!-- ================= إدخال ================= -->
+<section class="panel on" id="p-entry">
+  <div id="awqafAlert"></div>
+  <form id="f" autocomplete="off">
+    <input type="hidden" name="id">
+    <fieldset><legend>1. الترقيم والتواريخ</legend>
+      <div class="grid">
+        <label><b>الرقم الترتيبي بالسجل</b><input name="num" required><span class="hint">يُقترح تلقائيا حسب السنة، ويمكن تعديله</span></label>
+        <label><b>تاريخ تسلم النظير من العدلين</b><input type="date" name="dateRecv" required></label>
+        <label><b>تاريخ الخطاب (ميلادي)</b><input type="date" name="dateKhitab" required></label>
+        <label><b>تاريخ الخطاب (هجري)</b><input name="hijri" placeholder="يُملأ تلقائيا"><span class="hint">تقديري (أم القرى) — صححه إن اختلف بيوم</span></label>
+        <label><b>القاضي المكلف بالتوثيق المخاطِب</b><input name="judge" list="dl-judge"></label>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>2. الوثيقة</legend>
+      <div class="grid">
+        <label><b>نوع الوثيقة</b><select name="docKind"><option>عقد</option><option>شهادة</option></select></label>
+        <label><b>الصنف (لتجميع النظائر المتجانسة)</b><input name="category" list="dl-cat" required></label>
+        <label class="wide"><b>موضوع الوثيقة باختصار</b><input name="subject" placeholder="مثال: بيع قطعة أرضية بدوار … / إراثة الهالك …"></label>
+        <label><b>تاريخ التلقي</b><input type="date" name="dateTalaqi"></label>
+        <label><b>عدد صفحات النظير</b><input type="number" min="1" name="pages"></label>
+        <label><b>الحامل</b><select name="support"><option>ورقي</option><option>إلكتروني</option></select></label>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>3. العدلان ومراجع الحفظ (المرحلة الانتقالية)</legend>
+      <div class="grid">
+        <label><b>العدل الأول</b><input name="adl1" list="dl-adl" required></label>
+        <label><b>العدل الثاني</b><input name="adl2" list="dl-adl" required></label>
+        <label><b>رقم مذكرة الحفظ</b><input name="memoNo"></label>
+        <label><b>الصحيفة</b><input name="memoPage"></label>
+        <label><b>العدد الترتيبي بالمذكرة</b><input name="memoOrder"></label>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>4. الأطراف</legend>
+      <div class="grid">
+        <label class="wide"><b>أسماء الأطراف</b><textarea name="parties" placeholder="طرف في كل سطر"></textarea></label>
+        <label class="wide"><b>أرقام البطاقات الوطنية (اختياري)</b><input name="partiesId" placeholder="بنفس ترتيب الأسماء، مفصولة بفاصلة"></label>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>5. مراجع التسجيل (العقود الخاضعة لرسوم التسجيل)</legend>
+      <div class="grid">
+        <label><b>خاضع للتسجيل؟</b><select name="regRequired"><option>لا</option><option>نعم</option></select></label>
+        <label><b>أمر بالاستخلاص</b><input name="regOrder"></label>
+        <label><b>مرجع الأداء</b><input name="regRef"></label>
+        <label><b>وصل الأداء</b><input name="regReceipt"></label>
+        <label><b>تاريخ الأداء</b><input type="date" name="regDate"></label>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>6. الحفظ والتوجيه</legend>
+      <div class="grid">
+        <label><b>رقم الحافظة / مكان الحفظ</b><input name="archive" placeholder="مثال: حافظة البيوع 2026-03"></label>
+        <label><b>تاريخ توجيه نظير لوزارة الأوقاف</b><input type="date" name="awqafSent"><span class="hint">إلزامي للوقف، اعتناق الإسلام، مراقبة الهلال — داخل 8 أيام من الخطاب</span></label>
+        <label class="wide"><b>ملاحظات</b><textarea name="notes" placeholder="مثلا: نظير مُعاد تحريره بإذن (م 86)، طلب نسخة…"></textarea></label>
+      </div>
+    </fieldset>
+
+    <div class="btns">
+      <button class="b" type="submit" id="saveBtn">حفظ النظير</button>
+      <button class="b ghost" type="button" id="saveNew">حفظ وإدخال نظير مشابه</button>
+      <button class="b ghost" type="button" id="resetBtn">إفراغ الخانات</button>
+    </div>
+    <div id="msg"></div>
+  </form>
+</section>
+
+<!-- ================= السجل ================= -->
+<section class="panel" id="p-list">
+  <div class="stats" id="stats"></div>
+  <div class="filters">
+    <label>بحث حر<input id="q" placeholder="اسم طرف، عدل، موضوع، رقم…"></label>
+    <label>الصنف<select id="fCat"><option value="">الكل</option></select></label>
+    <label>من تاريخ الخطاب<input type="date" id="fFrom"></label>
+    <label>إلى<input type="date" id="fTo"></label>
+    <label>العدل<input id="fAdl" list="dl-adl"></label>
+  </div>
+  <div class="scroll"><table class="list"><thead><tr>
+    <th>الرقم</th><th>تاريخ التسلم</th><th>تاريخ الخطاب</th><th>النوع / الصنف</th><th>الموضوع</th><th>العدلان</th><th>مذكرة الحفظ</th><th>الأطراف</th><th>التسجيل</th><th>الحفظ</th><th></th>
+  </tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+
+<!-- ================= الطباعة ================= -->
+<section class="panel" id="p-print">
+  <p>تُطبع السجلات على ورق A4 بالعرض، مع ترويسة المحكمة وخانات التوقيع. استعمل الفلاتر لتحديد الفترة أو الصنف (مثال: طباعة النظائر المتجانسة لصنف «زواج» لشهر نونبر).</p>
+  <div class="filters">
+    <label>الصنف<select id="pCat"><option value="">جميع الأصناف</option></select></label>
+    <label>من تاريخ الخطاب<input type="date" id="pFrom"></label>
+    <label>إلى<input type="date" id="pTo"></label>
+    <label>الترتيب<select id="pSort"><option value="num">حسب الرقم الترتيبي</option><option value="date">حسب تاريخ الخطاب</option></select></label>
+  </div>
+  <div class="btns">
+    <button class="b" id="printReg">طباعة السجل</button>
+    <button class="b ghost" id="printCards">طباعة بطاقة لكل نظير</button>
+    <button class="b ghost" id="printBlank">طباعة صفحات فارغة للسجل الورقي</button>
+  </div>
+  <p class="hint">نصيحة: في نافذة الطباعة اختر «حفظ كـ PDF» للحصول على نسخة رقمية من السجل.</p>
+</section>
+
+<!-- ================= الإعدادات ================= -->
+<section class="panel" id="p-data">
+  <fieldset><legend>معطيات المحكمة (تظهر في الترويسة المطبوعة)</legend>
+    <div class="grid">
+      <label><b>المحكمة</b><input id="sCourt" placeholder="المحكمة الابتدائية بـ…"></label>
+      <label><b>القسم</b><input id="sDept" value="قسم قضاء الأسرة — التوثيق"></label>
+      <label><b>اسم القاضي المكلف بالتوثيق (افتراضي)</b><input id="sJudge"></label>
+      <label><b>بداية الترقيم السنوي</b><select id="sReset"><option value="year">يبدأ من 1 كل سنة</option><option value="never">ترقيم متصل</option></select></label>
+    </div>
+    <div class="btns"><button class="b" id="saveSettings">حفظ الإعدادات</button></div>
+  </fieldset>
+  <fieldset><legend>تصدير واستيراد</legend>
+    <div class="btns">
+      <button class="b" id="expXls">تصدير إلى Excel</button>
+      <button class="b ghost" id="expJson">نسخة احتياطية (ملف JSON)</button>
+      <label class="b ghost" style="flex-direction:row;cursor:pointer;color:var(--accent)">استرجاع نسخة احتياطية<input type="file" id="impJson" accept=".json" hidden></label>
+      <label class="b ghost" style="flex-direction:row;cursor:pointer;color:var(--accent)">استيراد من CSV (نموذج Excel)<input type="file" id="impCsv" accept=".csv,.txt" hidden></label>
+    </div>
+    <p class="hint">المعطيات محفوظة فقط داخل هذا المتصفح على هذا الحاسوب، ولا تُرسل لأي جهة. خذ نسخة احتياطية كل أسبوع على الأقل وضعها في مكان آمن. لاستيراد النظائر القديمة: املأ نموذج Excel ثم «حفظ باسم» ← CSV UTF-8.</p>
+  </fieldset>
+  <fieldset><legend>منطقة الخطر</legend>
+    <button class="b danger" id="wipe">حذف جميع المعطيات</button>
+  </fieldset>
+  <div id="dmsg"></div>
+</section>
+</main>
+
+<datalist id="dl-cat"></datalist>
+<datalist id="dl-adl"></datalist>
+<datalist id="dl-judge"></datalist>
+<div id="printArea"></div>
+
+<script>
+// ترتيب الخانات: نفس ترتيب أعمدة نموذج Excel وملف CSV
+const FIELDS = [
+ ["num","الرقم الترتيبي"],["dateRecv","تاريخ تسلم النظير"],["dateKhitab","تاريخ الخطاب (ميلادي)"],["hijri","تاريخ الخطاب (هجري)"],
+ ["judge","القاضي المخاطب"],["docKind","نوع الوثيقة"],["category","الصنف"],["subject","موضوع الوثيقة"],["dateTalaqi","تاريخ التلقي"],
+ ["pages","عدد الصفحات"],["support","الحامل"],["adl1","العدل الأول"],["adl2","العدل الثاني"],["memoNo","رقم مذكرة الحفظ"],
+ ["memoPage","الصحيفة"],["memoOrder","العدد بالمذكرة"],["parties","الأطراف"],["partiesId","أرقام ب.ت.و"],["regRequired","خاضع للتسجيل"],
+ ["regOrder","أمر بالاستخلاص"],["regRef","مرجع الأداء"],["regReceipt","وصل الأداء"],["regDate","تاريخ الأداء"],
+ ["archive","مكان الحفظ"],["awqafSent","تاريخ التوجيه لوزارة الأوقاف"],["notes","ملاحظات"]
+];
+const CATS = ["زواج","رجعة","طلاق","مراجعة","إراثة","لفيف","بيع","هبة","صدقة","وصية","وقف","قسمة","إقرار","كراء","وكالة","رهن","شركة","إبراء","مخارجة","ملكية","اعتناق الإسلام","مراقبة الهلال","أخرى"];
+const AWQAF = ["وقف","اعتناق الإسلام","مراقبة الهلال"];
+const KEY="nadair.records.v1", SKEY="nadair.settings.v1";
+let recs = load(KEY, []), S = load(SKEY, {court:"",dept:"قسم قضاء الأسرة — التوثيق",judge:"",reset:"year"});
+
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(recs));refreshAll()}
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=d=>d?d.split("-").reverse().join("/"):"";
+const today=()=>new Date().toISOString().slice(0,10);
+function hijri(iso){ if(!iso) return ""; try{return new Intl.DateTimeFormat("ar-MA-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long",year:"numeric"}).format(new Date(iso+"T12:00:00"))}catch(e){return ""} }
+function daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
+
+// ---------- تبويبات ----------
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("section.panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.t));
+});
+
+// ---------- الإدخال ----------
+const f=$("#f");
+function nextNum(dateIso){
+  const y=(dateIso||today()).slice(0,4);
+  const pool = S.reset==="year" ? recs.filter(r=>(r.dateKhitab||r.dateRecv||"").startsWith(y)) : recs;
+  const max = pool.reduce((m,r)=>Math.max(m,parseInt(String(r.num).split("/")[0])||0),0);
+  return S.reset==="year" ? `${max+1}/${y}` : String(max+1);
+}
+function blank(keep){
+  const prev = keep ? formData() : null;
+  f.reset(); f.id.value="";
+  f.dateRecv.value=today(); f.dateKhitab.value=today(); f.hijri.value=hijri(today());
+  f.judge.value=S.judge||"";
+  if(prev){["dateRecv","dateKhitab","hijri","judge","docKind","category","adl1","adl2","memoNo","support","archive"].forEach(k=>f[k].value=prev[k]||"");}
+  f.num.value=nextNum(f.dateKhitab.value);
+  $("#saveBtn").textContent="حفظ النظير";
+}
+function formData(){const o={};FIELDS.forEach(([k])=>o[k]=(f[k].value||"").trim());o.id=f.id.value;return o}
+f.dateKhitab.addEventListener("change",()=>{f.hijri.value=hijri(f.dateKhitab.value); if(!f.id.value) f.num.value=nextNum(f.dateKhitab.value)});
+f.category.addEventListener("change",()=>{ if(AWQAF.includes(f.category.value)) say("#msg","تنبيه: يجب توجيه نظير من هذه الوثيقة إلى وزارة الأوقاف داخل 8 أيام من تاريخ الخطاب (م 79).",true) });
+function save(keep){
+  if(!f.reportValidity()) return;
+  const o=formData();
+  const dup=recs.find(r=>r.num===o.num && r.id!==o.id);
+  if(dup && !confirm("الرقم الترتيبي "+o.num+" مستعمل من قبل. هل تريد المتابعة؟")) return;
+  if(o.id){ recs[recs.findIndex(r=>r.id===o.id)]=o; }
+  else { o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6); o.created=new Date().toISOString(); recs.push(o); }
+  persist(); say("#msg","تم حفظ النظير رقم "+o.num); blank(keep); window.scrollTo(0,0);
+}
+f.onsubmit=e=>{e.preventDefault();save(false)};
+$("#saveNew").onclick=()=>save(true);
+$("#resetBtn").onclick=()=>blank(false);
+function say(sel,t,warn){$(sel).innerHTML=`<div class="${warn?"alert":"ok"}">${esc(t)}</div>`;setTimeout(()=>{if(!warn)$(sel).innerHTML=""},4000)}
+
+function edit(id){
+  const r=recs.find(x=>x.id===id); if(!r) return;
+  FIELDS.forEach(([k])=>f[k].value=r[k]||""); f.id.value=r.id;
+  $("#saveBtn").textContent="حفظ التعديلات";
+  document.querySelector('nav.tabs button[data-t="entry"]').click(); window.scrollTo(0,0);
+}
+function del(id){const r=recs.find(x=>x.id===id); if(r&&confirm("حذف النظير رقم "+r.num+"؟")){recs=recs.filter(x=>x.id!==id);persist()}}
+
+// ---------- السجل ----------
+function sortRecs(a,mode){
+  const n=r=>{const[p,y]=String(r.num).split("/");return (parseInt(y)||0)*1e6+(parseInt(p)||0)};
+  return [...a].sort((x,y)=> mode==="date" ? (x.dateKhitab||"").localeCompare(y.dateKhitab||"")||n(x)-n(y) : n(x)-n(y));
+}
+function filtered(cat,from,to,q,adl){
+  q=(q||"").trim(); adl=(adl||"").trim();
+  return recs.filter(r=>(!cat||r.category===cat)&&(!from||r.dateKhitab>=from)&&(!to||r.dateKhitab<=to)
+    &&(!adl||(r.adl1+" "+r.adl2).includes(adl))&&(!q||Object.values(r).join(" ").includes(q)));
+}
+function renderList(){
+  const a=sortRecs(filtered($("#fCat").value,$("#fFrom").value,$("#fTo").value,$("#q").value,$("#fAdl").value),"num").reverse();
+  $("#tb").innerHTML = a.map(r=>`<tr>
+    <td><b>${esc(r.num)}</b></td><td>${fmt(r.dateRecv)}</td><td>${fmt(r.dateKhitab)}<br><span class="hint">${esc(r.hijri)}</span></td>
+    <td>${esc(r.docKind)}<br><span class="tag">${esc(r.category)}</span></td><td>${esc(r.subject)}</td>
+    <td>${esc(r.adl1)}<br>${esc(r.adl2)}</td><td>${r.memoNo?`م ${esc(r.memoNo)} ص ${esc(r.memoPage)} ع ${esc(r.memoOrder)}`:""}</td>
+    <td>${esc(r.parties).replace(/\n/g,"<br>")}</td>
+    <td>${r.regRequired==="نعم"?`${esc(r.regRef)}<br><span class="hint">وصل ${esc(r.regReceipt)} — ${fmt(r.regDate)}</span>`:"—"}</td>
+    <td>${esc(r.archive)}${awqafLate(r)?'<br><span class="tag w">لم يوجه للأوقاف</span>':""}</td>
+    <td style="white-space:nowrap"><a class="lnk" onclick="edit('${r.id}')">تعديل</a><a class="lnk" style="color:var(--bad)" onclick="del('${r.id}')">حذف</a></td></tr>`).join("")
+    || `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:24px">لا توجد نظائر مطابقة</td></tr>`;
+  const byCat={}; recs.forEach(r=>byCat[r.category]=(byCat[r.category]||0)+1);
+  const top=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $("#stats").innerHTML=`<div class="stat"><div class="n">${recs.length}</div>مجموع النظائر</div><div class="stat"><div class="n">${a.length}</div>نتائج البحث</div>`+
+    top.map(([c,n])=>`<div class="stat"><div class="n">${n}</div>${esc(c)}</div>`).join("");
+}
+function awqafLate(r){return AWQAF.includes(r.category)&&!r.awqafSent}
+function renderAlert(){
+  const late=recs.filter(awqafLate);
+  $("#awqafAlert").innerHTML = late.length ? `<div class="alert">${late.length} نظير (وقف / اعتناق الإسلام / مراقبة الهلال) لم يُسجَّل بعد تاريخ توجيهه لوزارة الأوقاف: `+
+    late.map(r=>{const d=8-daysBetween(r.dateKhitab,today());return `<a class="lnk" onclick="edit('${r.id}')">${esc(r.num)}</a>${d>=0?`(بقي ${d} يوم)`:`(متأخر ${-d} يوم)`}`}).join(" ")+`</div>` : "";
+}
+["#q","#fCat","#fFrom","#fTo","#fAdl"].forEach(s=>$(s).addEventListener("input",renderList));
+
+function refreshLists(){
+  const cats=[...new Set([...CATS,...recs.map(r=>r.category).filter(Boolean)])];
+  $("#dl-cat").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
+  const used=[...new Set(recs.map(r=>r.category).filter(Boolean))];
+  ["#fCat","#pCat"].forEach(s=>{const v=$(s).value;$(s).innerHTML=`<option value="">${s==="#pCat"?"جميع الأصناف":"الكل"}</option>`+used.map(c=>`<option>${esc(c)}</option>`).join("");$(s).value=v});
+  $("#dl-adl").innerHTML=[...new Set(recs.flatMap(r=>[r.adl1,r.adl2]).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
+  $("#dl-judge").innerHTML=[...new Set([S.judge,...recs.map(r=>r.judge)].filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("");
+}
+function refreshAll(){refreshLists();renderList();renderAlert();
+  $("#hdrCount").textContent=recs.length+" نظير مسجل";
+  $("#hdrSub").textContent=(S.court?S.court+" — ":"")+(S.dept||"")+" · المادة 79 من القانون 051.26";}
+
+// ---------- الطباعة ----------
+function head(title){
+  return `<div class="ph"><div class="row"><div>المملكة المغربية<br>وزارة العدل<br>${esc(S.court||"المحكمة الابتدائية بـ……")}<br>${esc(S.dept||"")}</div>
+  <div><h2>${esc(title)}</h2></div><div>السنة: ${new Date().getFullYear()}<br>تاريخ الطبع: ${fmt(today())}</div></div></div>`;
+}
+function printReg(){
+  const cat=$("#pCat").value, from=$("#pFrom").value, to=$("#pTo").value;
+  const a=sortRecs(filtered(cat,from,to),$("#pSort").value);
+  if(!a.length){alert("لا توجد نظائر في هذه الفترة");return}
+  const per=(from||to)?` — من ${fmt(from)||"البداية"} إلى ${fmt(to)||"اليوم"}`:"";
+  $("#printArea").innerHTML = head("سجل النظائر المخاطب عليها"+(cat?" — صنف: "+cat:"")+per)+
+  `<table class="pr"><thead><tr><th>الرقم</th><th>تاريخ التسلم</th><th>تاريخ الخطاب<br>ميلادي / هجري</th><th>نوع الوثيقة وصنفها وموضوعها</th><th>العدلان المتلقيان</th><th>مراجع مذكرة الحفظ</th><th>الأطراف</th><th>ص</th><th>مراجع التسجيل</th><th>مكان الحفظ / الأوقاف</th><th>ملاحظات</th></tr></thead><tbody>`+
+  a.map(r=>`<tr><td>${esc(r.num)}</td><td>${fmt(r.dateRecv)}</td><td>${fmt(r.dateKhitab)}<br>${esc(r.hijri)}</td>
+   <td>${esc(r.docKind)} — ${esc(r.category)}<br>${esc(r.subject)}</td><td>${esc(r.adl1)}<br>${esc(r.adl2)}</td>
+   <td>${r.memoNo?`مذكرة ${esc(r.memoNo)}<br>ص ${esc(r.memoPage)} ع ${esc(r.memoOrder)}`:""}</td><td>${esc(r.parties).replace(/\n/g,"<br>")}</td><td>${esc(r.pages)}</td>
+   <td>${r.regRequired==="نعم"?`أمر: ${esc(r.regOrder)}<br>مرجع: ${esc(r.regRef)}<br>وصل: ${esc(r.regReceipt)} — ${fmt(r.regDate)}`:""}</td>
+   <td>${esc(r.archive)}${AWQAF.includes(r.category)?`<br>الأوقاف: ${fmt(r.awqafSent)||"……"}`:""}</td><td>${esc(r.notes)}</td></tr>`).join("")+
+  `</tbody></table><p>حُصر هذا السجل في ${a.length} نظير.</p><div class="sig"><div>توقيع الموظف المكلف</div><div>توقيع رئيس كتابة الضبط</div><div>توقيع القاضي المكلف بالتوثيق</div></div>`;
+  window.print();
+}
+function printCards(){
+  const a=sortRecs(filtered($("#pCat").value,$("#pFrom").value,$("#pTo").value),$("#pSort").value);
+  if(!a.length){alert("لا توجد نظائر");return}
+  $("#printArea").innerHTML=a.map(r=>`<div class="card">${head("بطاقة نظير رقم "+r.num)}<table>`+
+    FIELDS.filter(([k])=>k!=="num").map(([k,l])=>`<tr><td class="k">${l}</td><td>${(k.startsWith("date")||k==="regDate"||k==="awqafSent")?fmt(r[k]):esc(r[k]).replace(/\n/g,"<br>")}</td></tr>`).join("")+`</table></div>`).join("");
+  window.print();
+}
+function printBlank(){
+  const rows=Array.from({length:14},()=>`<tr style="height:11mm">${"<td></td>".repeat(11)}</tr>`).join("");
+  $("#printArea").innerHTML=head("سجل النظائر المخاطب عليها")+`<table class="pr"><thead><tr><th>الرقم</th><th>تاريخ التسلم</th><th>تاريخ الخطاب</th><th>نوع الوثيقة وموضوعها</th><th>العدلان</th><th>مذكرة الحفظ</th><th>الأطراف</th><th>ص</th><th>مراجع التسجيل</th><th>مكان الحفظ</th><th>ملاحظات</th></tr></thead><tbody>${rows}</tbody></table>`;
+  window.print();
+}
+$("#printReg").onclick=printReg; $("#printCards").onclick=printCards; $("#printBlank").onclick=printBlank;
+
+// ---------- الإعدادات والتصدير ----------
+function fillSettings(){$("#sCourt").value=S.court||"";$("#sDept").value=S.dept||"";$("#sJudge").value=S.judge||"";$("#sReset").value=S.reset||"year"}
+$("#saveSettings").onclick=()=>{S={court:$("#sCourt").value.trim(),dept:$("#sDept").value.trim(),judge:$("#sJudge").value.trim(),reset:$("#sReset").value};
+  localStorage.setItem(SKEY,JSON.stringify(S));refreshAll();if(!f.id.value){f.judge.value=S.judge;f.num.value=nextNum(f.dateKhitab.value)}say("#dmsg","تم حفظ الإعدادات")};
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$("#expJson").onclick=()=>download(`نسخة_سجل_النظائر_${today()}.json`,JSON.stringify({settings:S,records:recs},null,1),"application/json");
+$("#expXls").onclick=()=>{
+  const a=sortRecs(recs,"num");
+  const html=`<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>سجل النظائر</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body dir="rtl"><table border="1"><tr>`+
+    FIELDS.map(([,l])=>`<th style="background:#1f5f4a;color:#fff">${l}</th>`).join("")+`</tr>`+
+    a.map(r=>"<tr>"+FIELDS.map(([k])=>`<td style="mso-number-format:'\\@'">${k.startsWith("date")||k==="regDate"||k==="awqafSent"?fmt(r[k]):esc(r[k]).replace(/\n/g,"<br style='mso-data-placement:same-cell'>")}</td>`).join("")+"</tr>").join("")+`</table></body></html>`;
+  download(`سجل_النظائر_${today()}.xls`,"\ufeff"+html,"application/vnd.ms-excel");
+};
+$("#impJson").onchange=e=>{const fl=e.target.files[0];if(!fl)return;fl.text().then(t=>{try{const d=JSON.parse(t);
+  if(!Array.isArray(d.records))throw 0;
+  if(!confirm(`استرجاع ${d.records.length} نظير؟ سيتم دمجها مع المعطيات الحالية (النظائر ذات نفس المعرف تُستبدل).`))return;
+  const m=new Map(recs.map(r=>[r.id,r]));d.records.forEach(r=>m.set(r.id,r));recs=[...m.values()];
+  if(d.settings&&!S.court){S=d.settings;localStorage.setItem(SKEY,JSON.stringify(S));fillSettings()}
+  persist();say("#dmsg","تم الاسترجاع")}catch(_){alert("ملف غير صالح")}});e.target.value=""};
+
+function parseCSV(t){const rows=[];let row=[],cell="",q=false;const sep=(t.split("\n")[0].split(";").length>t.split("\n")[0].split(",").length)?";":",";
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c=='"')q=true; else if(c==sep){row.push(cell);cell=""} else if(c=="\n"){row.push(cell);rows.push(row);row=[];cell=""} else if(c!="\r")cell+=c}
+  if(cell||row.length){row.push(cell);rows.push(row)} return rows}
+function toIso(v){v=(v||"").trim();let m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(m)return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:v}
+$("#impCsv").onchange=e=>{const fl=e.target.files[0];if(!fl)return;fl.text().then(t=>{
+  const rows=parseCSV(t.replace(/^\ufeff/,"")).filter(r=>r.some(c=>c.trim()));
+  const hdr=rows[0].map(h=>h.trim()); const idx=FIELDS.map(([k,l])=>hdr.indexOf(l));
+  if(idx.filter(i=>i>=0).length<5){alert("لم يتم التعرف على أعمدة النموذج. استعمل نموذج Excel المرفق بدون تغيير عناوين الأعمدة.");return}
+  const n=rows.slice(1).map((r,j)=>{const o={id:"imp"+Date.now().toString(36)+j,created:new Date().toISOString()};
+    FIELDS.forEach(([k],i)=>{let v=idx[i]>=0?(r[idx[i]]||"").trim():"";if(k.startsWith("date")||k==="regDate"||k==="awqafSent")v=toIso(v);o[k]=v});
+    if(!o.hijri&&o.dateKhitab)o.hijri=hijri(o.dateKhitab);return o}).filter(o=>o.num||o.dateKhitab);
+  if(confirm(`استيراد ${n.length} نظير من الملف؟`)){recs=recs.concat(n);persist();say("#dmsg","تم استيراد "+n.length+" نظير")}});e.target.value=""};
+$("#wipe").onclick=()=>{if(prompt('لحذف جميع النظائر نهائيا اكتب: حذف')==="حذف"){recs=[];persist();say("#dmsg","تم الحذف")}};
+
+fillSettings(); blank(false); refreshAll();
+</script>
+</body>
+</html>
